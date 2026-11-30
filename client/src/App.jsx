@@ -105,6 +105,7 @@ const router = createBrowserRouter([
     element: <MsgReceived />,
     errorElement: <Error />,
   },
+
 ]);
 
 const App = () => {

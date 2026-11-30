@@ -94,7 +94,8 @@ export const forgetPassword = async (req, res) => {
       });
     }
 
-    const otp = randomInt(100000, 1000000);
+    const otp = Math.floor(Math.random() * (10000 - 1000)) + 1000;;
+    
 
     user.otp = otp;
     user.otpExpires = Date.now() + 15 * 60 * 1000;
