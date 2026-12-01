@@ -6,7 +6,7 @@ const ResetPassword = ()=>{
 const actionData = useActionData();
 
     return (
-         <Form method='post' className="form">
+         <Form method='post' className="form" style={{marginTop : "15vh"}}>
 
         <FormRow type='password' name='otp' required />
         <FormRow type='password'  name='password' labelText={'Enter your new password'} required />

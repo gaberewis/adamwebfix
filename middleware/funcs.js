@@ -55,6 +55,9 @@ const brevo = new BrevoClient({
   apiKey: process.env.BREVO_API_KEY,
 });
 
+
+
+
 export const sendEmail = async ({ to, subject, html }) => {
   try {
     const result = await brevo.transactionalEmails.sendTransacEmail({
@@ -62,23 +65,20 @@ export const sendEmail = async ({ to, subject, html }) => {
         email: "no-reply@adamwebfix.com",
         name: "Adam Web Fix",
       },
-      to: [
-        {
-          email: to,
-        },
-      ],
+      to: [{ email: to }],
       subject,
       htmlContent: html,
     });
 
     console.log("Brevo email sent:", result.messageId);
-
     return result;
   } catch (error) {
-    console.error(
-      "Brevo email error:",
-      error?.response?.body || error?.message || error
-    );
+    console.error("Brevo email error:", {
+      status: error?.statusCode,
+      message: error?.message,
+      body: error?.body,
+      response: error?.response?.body,
+    });
 
     throw error;
   }

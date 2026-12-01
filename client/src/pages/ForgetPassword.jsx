@@ -14,7 +14,7 @@ const ForgetPassword = () => {
             <Navbar />
 
             <div className="form-container">
-                <Form method='post' className="form">
+                <Form method='post' className="form" style={{marginTop : "15vh"}}>
                     {actionData?.confirmOtp ? <div className="confirmed">
                         <p className="info"><span><TiTick color="#009cde" size={30} />
                         </span>{actionData.confirmOtp}</p></div> : <p>insert your registred email</p>}

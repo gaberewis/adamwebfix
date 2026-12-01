@@ -69,7 +69,7 @@ export const clientMsgValidation = validateData(
 export const resetValidation = validateData([
     body('otp')
         .notEmpty().withMessage('OTP is required')
-        .isLength({ min: 6, max: 6 })
+        .isLength({ min: 4, max: 4 })
         .isNumeric()
         .withMessage('Invalid OTP'),
 body('password').notEmpty().withMessage('Password is required').isLength({ min: 8 })
