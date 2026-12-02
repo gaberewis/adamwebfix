@@ -24,14 +24,16 @@ const Page = () => {
 
     const { _id, company, product, price, discount,
         currency, description, phone, email, whatsapp,
-        address, order, specification, images
+        address, order, specification, images, userid
     } = page;
 
    
     useEffect(() => {
-        console.log('ID: ', _id);
         setShowReport(false);
     }, [_id]);
+
+    const token = localStorage.getItem('token');
+   
 
     if (page.status !== "active") {
 

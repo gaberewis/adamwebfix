@@ -1,105 +1,191 @@
-import { Form, Link, useActionData, useLoaderData } from 'react-router-dom';
+import { Form, Link, useActionData, useLoaderData, useNavigation } from 'react-router-dom';
 import { FormRow, FormRowSelect, SubmitButton, currencies } from '../components';
 import Stl from '../css-pocket/create-edit';
-import { RiDashboardFill, RiAddBoxFill } from "react-icons/ri";
-import { TiDelete } from "react-icons/ti";
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
+import { RiDashboardFill, RiAddBoxFill } from 'react-icons/ri';
+import { TiDelete } from 'react-icons/ti';
 
+const ORDER_CONTACT = ['phone', 'whatsapp', 'email'];
+const MAX_SPECS = 10;
+const emptySpec = () => ({ id: crypto.randomUUID(), spec: '', details: '' });
 
 const EditPage = () => {
-
-
     const { page } = useLoaderData();
     const action = useActionData();
-    const { company, product, price, discount,
-        currency, description, phone, email, whatsapp,
-        address, order, specification, images
+    const navigation = useNavigation();
+    const isSubmitting = navigation.state === 'submitting';
+
+    const {
+        company, product, price, discount, currency, description,
+        phone, email, whatsapp, address, order, specification, images,
     } = page;
 
+    // Give every existing spec a stable client-side id so rows keep their
+    // own state when another row is deleted.
+    const [specs, setSpecs] = useState(() =>
+        (specification ?? []).map(({ spec, details }) => ({
+            id: crypto.randomUUID(),
+            spec: spec ?? '',
+            details: details ?? '',
+        }))
+    );
+    const canAddMore = specs.length < MAX_SPECS;
 
-    const [specs, setSpecs] = useState(specification);
+    const addSpecification = () =>
+        setSpecs((prev) => (prev.length >= MAX_SPECS ? prev : [...prev, emptySpec()]));
 
-    const addSpecification = () => {
-        setSpecs(prev => {
-            if (prev.length >= 10) { return prev; }
-            return [...prev, { spec: '', details: '' }];
-        });
-    };
-    const deleteSpec = (i) => {
-        setSpecs(prev => prev.filter((_, index) => index !== i)
-        );
-    };
+    const deleteSpec = (id) => setSpecs((prev) => prev.filter((item) => item.id !== id));
 
+    const updateSpec = (id, field, value) =>
+        setSpecs((prev) => prev.map((item) => (item.id === id ? { ...item, [field]: value } : item)));
 
+    const specPayload = useMemo(
+        () =>
+            JSON.stringify(
+                specs
+                    .filter((s) => s.spec.trim() || s.details.trim())
+                    .map(({ spec, details }) => ({ spec: spec.trim(), details: details.trim() }))
+            ),
+        [specs]
+    );
 
+    // Works whether images are stored as strings or as { url } objects.
+    const currentImages = (images ?? [])
+        .map((img) => (typeof img === 'string' ? img : img?.url))
+        .filter(Boolean);
 
-    const orderContact = ['phone', 'whatsapp', 'email'];
+    return (
+        <Stl>
+            <Link to="/dashboard" className="back-link">
+                <RiDashboardFill /> Back to dashboard
+            </Link>
 
-    return (<Stl>
-        <Link to="/dashboard" ><RiDashboardFill /> dashboard</Link>
+            <header className="page-head">
+                <h1>Edit product</h1>
+                <p>Update the details customers see on your product page.</p>
+            </header>
 
-        <Form method="post" className='form' encType="multipart/form-data" >
-            <FormRow type='file' name='images' labelText={'Edit product images'} accept='images/*' multiple />
-            <FormRow type='text' name="company" labelText={'Edit company / business name'} maxLength={100} defaultValue={company} />
-            <FormRow type='text' name="product" labelText={'Edit product Name'} maxLength={100} defaultValue={product} />
-            <FormRow type='number' name="price" labelText={'Edit Product price'} maxLength={20} defaultValue={price} />
-            <FormRow type='number' name="discount" labelText={'Edit price before discount (optional)'} maxLength={20} defaultValue={discount} />
-            <FormRowSelect name='currency' labelText={'edit currency'} list={currencies} defaultValue={currency} />
-            <textarea className='form-textarea' name="description" placeholder={'edit product description'} maxLength={1000}
-                defaultValue={description}
-            ></textarea>
-            <FormRow type='text' name='phone' labelText={'Edit phone number'} defaultValue={phone} />
-            <FormRow type='text' name='whatsapp' labelText={'Edit Wahts app  number'} defaultValue={whatsapp} />
-            <FormRow type='email' name='email' labelText={'Edit email'} defaultValue={email} />
-            <FormRowSelect name='order' list={orderContact} labelText={'recieve order by: '} defaultValue={order} />
-            <textarea className='form-textarea' name="address" maxLength={3000}
-                defaultValue={address}
-            ></textarea>
+            <Form method="post" className="form" encType="multipart/form-data">
+                <fieldset className="section">
+                    <legend>Product</legend>
 
-
-
-            {
-
-                specs.map((sp, index) =>
-                (
-                    <div className='spec' key={index} >
-                        <span onClick={() => deleteSpec(index)} ><TiDelete size={22} /></span>
-                        <input className='form-input' name={`spec${index}`} maxLength={100}
-                            onChange={(e) => {
-                                setSpecs(pre => (
-                                    pre.map((item, i) => (
-                                        i === index ? { ...item, spec: e.target.value } : item
-                                    ))))
-                            }}
-
-                             defaultValue={sp.spec}
-                        />
-                        <textarea name={`details${index}`} className='form-textarea' maxLength={300}
-                            onChange={(e) => {
-                                setSpecs(pre => (
-                                    pre.map((item, i) => (
-                                        i === index ? { ...item, details: e.target.value } : item
-                                    ))))
-                            }}
-
-                     defaultValue={sp.details}
-                     ></textarea>
+                    {currentImages.length > 0 && (
+                        <div className="current-images">
+                            {currentImages.map((src, i) => (
+                                <img key={src} src={src} alt={`Current product image ${i + 1}`} loading="lazy" />
+                            ))}
+                        </div>
+                    )}
+                    <FormRow
+                        type="file"
+                        name="images"
+                        labelText="Replace product images (optional)"
+                        accept="image/*"
+                        multiple
+                    />
+                    <div className="grid">
+                        <FormRow type="text" name="company" labelText="Company / business name" maxLength={100} defaultValue={company} />
+                        <FormRow type="text" name="product" labelText="Product name" maxLength={100} defaultValue={product} />
                     </div>
-                )
-                )
-            }
+                    <textarea
+                        className="form-textarea"
+                        name="description"
+                        maxLength={1000}
+                        placeholder="Describe your product..."
+                        aria-label="Product description"
+                        defaultValue={description}
+                    />
+                </fieldset>
 
-            {specs.length < 10 ?
-                <p className='add-spec'>
-                    <span>{specification.length < 1 ? 'Add Specification' : 'Add More'}</span>
-                    <span onClick={addSpecification}>
-                        <RiAddBoxFill size={22} /></span></p> : ""}
-            <input type="hidden" name="specification" value={JSON.stringify(specs)} />
-            {action?.errMsg && (<p className='error'>{action.errMsg}</p>)}
-            <SubmitButton />
-        </Form>
-    </Stl>)
+                <fieldset className="section">
+                    <legend>Pricing</legend>
+                    <div className="grid ">
+                        <FormRow type="number" name="price" labelText="Price" maxLength={20} defaultValue={price} />
+                        <FormRow type="number" name="discount" labelText="Price before discount (optional)" maxLength={20} defaultValue={discount} />
+                        <FormRowSelect name="currency" labelText="Currency" list={currencies} defaultValue={currency} />
+                    </div>
+                </fieldset>
 
-}
+                <fieldset className="section">
+                    <legend>Contact &amp; orders</legend>
+                    <div className="grid">
+                        <FormRow type="text" name="phone" labelText="Phone number" defaultValue={phone} />
+                        <FormRow type="text" name="whatsapp" labelText="WhatsApp number" defaultValue={whatsapp} />
+                        <FormRow type="email" name="email" labelText="Email" defaultValue={email} />
+                        <FormRowSelect name="order" list={ORDER_CONTACT} labelText="Receive orders by" defaultValue={order} />
+                    </div>
+                    <textarea
+                        className="form-textarea"
+                        name="address"
+                        maxLength={3000}
+                        placeholder="Business address (optional)"
+                        aria-label="Business address (optional)"
+                        defaultValue={address}
+                    />
+                </fieldset>
+
+                <fieldset className="section">
+                    <legend>
+                        Specifications <span className="count">{specs.length}/{MAX_SPECS}</span>
+                    </legend>
+
+                    {specs.length === 0 && (
+                        <p className="empty">
+                            No specifications yet. Add details like size, color, or material.
+                        </p>
+                    )}
+
+                    {specs.map((item, index) => (
+                        <div className="spec" key={item.id}>
+                            <button
+                                type="button"
+                                className="spec-delete"
+                                onClick={() => deleteSpec(item.id)}
+                                aria-label={`Remove specification ${index + 1}`}
+                            >
+                                <TiDelete size={22} />
+                            </button>
+                            <input
+                                className="form-input"
+                                maxLength={100}
+                                placeholder="Specification (e.g. Color)"
+                                aria-label={`Specification ${index + 1} name`}
+                                value={item.spec}
+                                onChange={(e) => updateSpec(item.id, 'spec', e.target.value)}
+                            />
+                            <textarea
+                                className="form-textarea"
+                                maxLength={300}
+                                placeholder="Details (e.g. Matte black)"
+                                aria-label={`Specification ${index + 1} details`}
+                                value={item.details}
+                                onChange={(e) => updateSpec(item.id, 'details', e.target.value)}
+                            />
+                        </div>
+                    ))}
+
+                    {canAddMore ? (
+                        <button type="button" className="add-spec" onClick={addSpecification}>
+                            <RiAddBoxFill size={20} />
+                            {specs.length < 1 ? 'Add specification' : 'Add another'}
+                        </button>
+                    ) : (
+                        <p className="empty">You've reached the maximum of {MAX_SPECS} specifications.</p>
+                    )}
+                </fieldset>
+
+                <input type="hidden" name="specification" value={specPayload} />
+
+                {action?.errMsg && (
+                    <p className="error" role="alert">
+                        {action.errMsg}
+                    </p>
+                )}
+
+                <SubmitButton disabled={isSubmitting} />
+            </Form>
+        </Stl>
+    );
+};
 
 export default EditPage;

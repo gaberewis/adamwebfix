@@ -8,7 +8,7 @@ const Stl = styled.main`
  display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1.6rem  ;
+  padding: 2rem  ;
 }
 
 

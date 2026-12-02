@@ -1,20 +1,25 @@
 import { Form, useActionData } from "react-router-dom";
-import { SubmitButton, FormRow  } from "../components";
+import { SubmitButton, FormRow, Navbar } from "../components";
+import Stl from "../css-pocket/center";
 
 
-const ResetPassword = ()=>{
-const actionData = useActionData();
+const ResetPassword = () => {
+    const actionData = useActionData();
 
     return (
-         <Form method='post' className="form" style={{marginTop : "15vh"}}>
-
-        <FormRow type='password' name='otp' required />
-        <FormRow type='password'  name='password' labelText={'Enter your new password'} required />
-       {actionData?.errMsg &&<p className="error" >{actionData.errMsg}</p>}
-        <SubmitButton />
-
-        </Form>
+        <>
+            <Navbar />
+            <Stl>
+                <Form method='post' className="form" >
+                    <FormRow type='password' name='otp' labelText={"OTP"} required />
+                    <FormRow type='password' name='password' labelText={'Enter your new password'} required />
+                    {actionData?.errMsg && <p className="error" >{actionData.errMsg}</p>}
+                    <SubmitButton />
+                </Form>
+            </Stl>
+        </>
     )
 }
 
 export default ResetPassword;
+

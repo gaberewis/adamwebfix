@@ -1,90 +1,171 @@
-import { Form, Link, useActionData } from 'react-router-dom';
+import { Form, Link, useActionData, useNavigation } from 'react-router-dom';
 import { FormRow, FormRowSelect, SubmitButton, currencies } from '../components';
 import Stl from '../css-pocket/create-edit';
-import { useState } from 'react';
-import { RiDashboardFill, RiAddBoxFill } from "react-icons/ri";
-import { TiDelete } from "react-icons/ti";
+import { useState, useMemo } from 'react';
+import { RiDashboardFill, RiAddBoxFill } from 'react-icons/ri';
+import { TiDelete } from 'react-icons/ti';
 import { DashboardContext } from './Dashboard';
 
-const CreatePage = () => {
+const ORDER_CONTACT = ['whatsapp', 'phone', 'email'];
+const MAX_SPECS = 10;
+const emptySpec = () => ({ id: crypto.randomUUID(), spec: '', details: '' });
 
+const CreatePage = () => {
     const { user } = DashboardContext();
     const action = useActionData();
-const orderContact = ["whatsapp", "phone", "email"]
+    const navigation = useNavigation();
+    const isSubmitting = navigation.state === 'submitting';
+
     const [specification, setSpecification] = useState([]);
- 
-    const addSpecification = () => {
-        setSpecification(prev => {
-            if (prev.length >= 10) {
-                return prev;
-            }
-            return [
-                ...prev,
-                { spec: '', details: '' }
-            ];
-        });
-    };
-    const deleteSpec = (i) => {
-        setSpecification(prev =>
-            prev.filter((_, index) => index !== i)
+    const canAddMore = specification.length < MAX_SPECS;
+
+    const addSpecification = () =>
+        setSpecification((prev) => (prev.length >= MAX_SPECS ? prev : [...prev, emptySpec()]));
+
+    const deleteSpec = (id) =>
+        setSpecification((prev) => prev.filter((item) => item.id !== id));
+
+    const updateSpec = (id, field, value) =>
+        setSpecification((prev) =>
+            prev.map((item) => (item.id === id ? { ...item, [field]: value } : item))
         );
-    };
-    return (<Stl>
-        <Link to="/dashboard" ><RiDashboardFill /> dashboard</Link>
-        <Form method="post" className='form' encType="multipart/form-data" >
-            <FormRow type='file' name='images' labelText={'Add product images'} accept="images/*" multiple required />
-            <FormRow type='text' name="company" labelText={'company / business name'} maxLength={100} required />
-            <FormRow type='text' name="product" labelText={'product Name'} maxLength={100} required />
-            <FormRow type='number' name='price' labelText={'Product price'} maxLength={20} required />
-            <FormRow type='number' name='discount' labelText={'price before discount (optional)'} maxLength={20} />
-            <FormRowSelect name='currency' list={currencies} />
-            <textarea className='form-textarea' name="description" maxLength={1000}
-                placeholder="Enter product description..."
-                required ></textarea>
-            <FormRow type='text' name='phone' labelText={'Phone number'} required />
-            <FormRow type='text' name='whatsapp' labelText={'Wahts app  number'} required />
-            <FormRow type='email' name='email' labelText={'email'} required />
-            <FormRowSelect name='order' list={orderContact} labelText={'recieve order by: '} />
-            <textarea className='form-textarea' name="address" maxLength={3000}
-                placeholder="Add business address optional..."
-            ></textarea>
 
-            {specification.map((item, index) => (
-                <div key={index}>
-                    <div className='spec'>
-                        <span onClick={() => deleteSpec(index)} ><TiDelete size={22} /></span>
+    // Send only filled rows, and strip the client-only `id`.
+    const specPayload = useMemo(
+        () =>
+            JSON.stringify(
+                specification
+                    .filter((s) => s.spec.trim() || s.details.trim())
+                    .map(({ spec, details }) => ({ spec: spec.trim(), details: details.trim() }))
+            ),
+        [specification]
+    );
 
-                        <input className='form-input'
-                            onChange={(e) => {
-                                setSpecification(pre => (
-                                    pre.map((spec, i) => (
-                                        i === index ? { ...spec, spec: e.target.value } : spec
-                                    ))))}}
-                            maxLength={100} placeholder='Specification' value={item.spec} />
-                        <textarea
-                            onChange={(e) => {
-                                setSpecification(pre => (
-                                    pre.map((spec, i) => (
-                                        i === index ? { ...spec, details: e.target.value } : spec
-                                    ))))}}
-                            value={item.details}
-                            className='form-textarea' maxLength={300} placeholder='specification details'  ></textarea>
+    return (
+        <Stl>
+            <Link to="/dashboard" className="back-link">
+                <RiDashboardFill /> Back to dashboard
+            </Link>
+
+            <header className="page-head">
+                <h1>Add a product</h1>
+                <p>Fill in the details customers will see on your product page.</p>
+            </header>
+
+            <Form method="post" className="form" encType="multipart/form-data">
+                <fieldset className="section">
+                    <legend>Product</legend>
+                    <FormRow
+                        type="file"
+                        name="images"
+                        labelText="Product images"
+                        accept="image/*"
+                        multiple
+                        required
+                    />
+                    <div className="grid">
+                        <FormRow type="text" name="company" labelText="Company / business name" maxLength={100} required />
+                        <FormRow type="text" name="product" labelText="Product name" maxLength={100} required />
                     </div>
-                </div>
-            ))}
-            {specification.length < 10 ?
-                <p className='add-spec'>
-                    <span>{specification.length < 1 ? 'Add Specification' : 'Add More'}</span>
-                    <span onClick={addSpecification}>
-                        <RiAddBoxFill size={22} /></span></p> : ""}
-            <input type="hidden" name="specification" value={JSON.stringify(specification)} />
-            <input type="hidden" name="userid" value={user.userId} />
-            {action?.errMsg && (<p className='error'>{ action.errMsg }</p>) }
-            <SubmitButton />
-        </Form>
+                    <textarea
+                        className="form-textarea"
+                        name="description"
+                        maxLength={1000}
+                        placeholder="Describe your product..."
+                        aria-label="Product description"
+                        required
+                    />
+                </fieldset>
 
-    </Stl>)
+                <fieldset className="section">
+                    <legend>Pricing</legend>
+                    <div className="grid ">
+                        <FormRow type="number" name="price" labelText="Price" maxLength={20} required />
+                        <FormRow type="number" name="discount" labelText="Price before discount (optional)" maxLength={20} />
+                        <FormRowSelect name="currency" list={currencies} labelText="Currency" />
+                    </div>
+                </fieldset>
 
-}
+                <fieldset className="section">
+                    <legend>Contact &amp; orders</legend>
+                    <div className="grid">
+                        <FormRow type="text" name="phone" labelText="Phone number" required />
+                        <FormRow type="text" name="whatsapp" labelText="WhatsApp number" required />
+                        <FormRow type="email" name="email" labelText="Email" required />
+                        <FormRowSelect name="order" list={ORDER_CONTACT} labelText="Receive orders by" />
+                    </div>
+                    <textarea
+                        className="form-textarea"
+                        name="address"
+                        maxLength={3000}
+                        placeholder="Business address (optional)"
+                        aria-label="Business address (optional)"
+                    />
+                </fieldset>
+
+                <fieldset className="section">
+                    <legend>
+                        Specifications <span className="count">{specification.length}/{MAX_SPECS}</span>
+                    </legend>
+
+                    {specification.length === 0 && (
+                        <p className="empty">
+                            No specifications yet. Add details like size, color, or material.
+                        </p>
+                    )}
+
+                    {specification.map((item, index) => (
+                        <div className="spec" key={item.id}>
+                            <button
+                                type="button"
+                                className="spec-delete"
+                                onClick={() => deleteSpec(item.id)}
+                                aria-label={`Remove specification ${index + 1}`}
+                            >
+                                <TiDelete size={22} />
+                            </button>
+                            <input
+                                className="form-input"
+                                maxLength={100}
+                                placeholder="Specification"
+                                aria-label={`Specification ${index + 1} name`}
+                                value={item.spec}
+                                onChange={(e) => updateSpec(item.id, 'spec', e.target.value)}
+                            />
+                            <textarea
+                                className="form-textarea"
+                                maxLength={300}
+                                placeholder="Details"
+                                aria-label={`Specification ${index + 1} details`}
+                                value={item.details}
+                                onChange={(e) => updateSpec(item.id, 'details', e.target.value)}
+                            />
+                        </div>
+                    ))}
+
+                    {canAddMore ? (
+                        <button type="button" className="add-spec" onClick={addSpecification}>
+                            <RiAddBoxFill size={20} />
+                            {specification.length < 1 ? 'Add specification' : 'Add another'}
+                        </button>
+                    ) : (
+                        <p className="empty">You've reached the maximum of {MAX_SPECS} specifications.</p>
+                    )}
+                </fieldset>
+
+                <input type="hidden" name="specification" value={specPayload} />
+                <input type="hidden" name="userid" value={user.userId} />
+
+                {action?.errMsg && (
+                    <p className="error" role="alert">
+                        {action.errMsg}
+                    </p>
+                )}
+
+                <SubmitButton disabled={isSubmitting} />
+            </Form>
+        </Stl>
+    );
+};
 
 export default CreatePage;

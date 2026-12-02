@@ -358,12 +358,6 @@ button:disabled {
 }
 
 
-.error {
-  color: var(--red-mid);
-  font-size: var(--small-text);
-  margin: 1rem;
-}
-
 .logo {
   max-width: 40px;
   margin: 2.5rem;
@@ -379,3 +373,11 @@ button:disabled {
   font-size: clamp(1.1rem, 2vw, 1.4rem);
 }
 
+ .error {
+    margin: 0;
+    padding: 0.75rem 1rem;
+    border-left: 4px solid var(--red);
+    border-radius: 6px;
+    background: rgba(255, 0, 0, 0.08);
+    color: var(--red);
+  }

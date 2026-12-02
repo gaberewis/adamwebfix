@@ -11,7 +11,6 @@
     "setup-app": "npm i && cd client && npm i && npm run build",
     "dev": "concurrently --kill-others-on-fail \"npm run server\" \"npm run client\""
   },
-
   "author": "Gaber Ewis",
   "license": "ISC",
   "dependencies": {
