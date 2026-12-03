@@ -32,10 +32,13 @@ const Page = () => {
         setShowReport(false);
     }, [_id]);
 
-    const token = localStorage.getItem('token');
-   
+  const token = document.cookie
+    .split("; ")
+    .find(row => row.startsWith("token="))
+    ?.split("=")[1];
 
-    if (page.status !== "active") {
+
+    if (page.status !== "active" && !token) {
 
         return (
             <NotFound>
