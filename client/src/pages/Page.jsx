@@ -27,18 +27,12 @@ const Page = () => {
         address, order, specification, images, userid
     } = page;
 
-   
+
     useEffect(() => {
         setShowReport(false);
     }, [_id]);
 
-  const token = document.cookie
-    .split("; ")
-    .find(row => row.startsWith("token="))
-    ?.split("=")[1];
-
-
-    if (page.status !== "active" && !token) {
+    if (page.status !== "active") {
 
         return (
             <NotFound>
