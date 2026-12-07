@@ -27,12 +27,11 @@ const Page = () => {
         address, order, specification, images, userid
     } = page;
 
-
     useEffect(() => {
         setShowReport(false);
     }, [_id]);
-
-    if (page.status !== "active") {
+console.log(userid)
+    if (page.status !== "active" && !userid) {
 
         return (
             <NotFound>
