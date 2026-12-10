@@ -1,8 +1,58 @@
-import styled from 'styled-components';
+import styled, { keyframes } from "styled-components";
+
+/* ---------- spec row animations ---------- */
+
+// Row grows open, fades in and slides down a little
+const specIn = keyframes`
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+    max-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    margin-bottom: -1rem; /* cancels the parent's gap so it grows smoothly */
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    max-height: 320px;
+    margin-bottom: 0;
+  }
+`;
+
+// Brief green glow so the user notices the new row
+const specFlash = keyframes`
+  0%, 30% {
+    border-color: var(--pure-green);
+    background-color: rgba(34, 197, 94, 0.08);
+  }
+  100% {
+    border-color: rgba(128, 128, 128, 0.3);
+    background-color: transparent;
+  }
+`;
+
+// Row fades, slides right and collapses before it is removed
+const specOut = keyframes`
+  from {
+    opacity: 1;
+    transform: none;
+    max-height: 320px;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(16px);
+    max-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    border-width: 0;
+    margin-bottom: -1rem;
+  }
+`;
 
 const Stl = styled.main`
   margin: 2rem auto 4rem;
-  width: min(90vw, 760px);
+  width: min(90%, 760px);
 
   .back-link {
     display: inline-flex;
@@ -68,8 +118,7 @@ const Stl = styled.main`
     gap: 1rem;
   }
 
-
-  .form-textarea {  
+  .form-textarea {
     width: 100%;
     min-height: 100px;
     resize: vertical;
@@ -81,17 +130,34 @@ const Stl = styled.main`
     opacity: 0.65;
   }
 
-  /* Specification rows */
+  /* ---------- specification rows ---------- */
   .spec {
     position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
     gap: 0.75rem;
     align-items: start;
-    padding: 1rem 2.25rem 1rem 1rem;
+    padding: 1rem 2.5rem 1rem 1rem;
     border: 1px solid rgba(128, 128, 128, 0.3);
     border-radius: 10px;
+    overflow: hidden; /* needed while the row grows / collapses */
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+    /* plays once, when the row is added */
+    animation: ${specIn} 0.5s ease-out, ${specFlash} 1.8s ease-out;
   }
+
+  .spec:focus-within {
+    border-color: var(--grey-700);
+    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.06);
+  }
+
+  /* added by JS before removing the row from state */
+  .spec.is-removing {
+    animation: ${specOut} 0.4s ease-in forwards;
+    pointer-events: none;
+  }
+
   .spec .form-input {
     width: 100%;
     border-radius: 10px;
@@ -103,8 +169,8 @@ const Stl = styled.main`
 
   .spec-delete {
     position: absolute;
-    top: 0.4rem;
-    right: 0.4rem;
+    top: 0.5rem;
+    right: 0.5rem;
     display: grid;
     place-items: center;
     padding: 0;
@@ -137,8 +203,6 @@ const Stl = styled.main`
     background: rgba(128, 128, 128, 0.1);
   }
 
- 
-
   .spec-delete:focus-visible,
   .add-spec:focus-visible {
     outline: 2px solid currentColor;
@@ -150,6 +214,15 @@ const Stl = styled.main`
     .grid-3,
     .spec {
       grid-template-columns: 1fr;
+    }
+  }
+
+  /* Motion off: keep it near-instant, but still fire animationend
+     so the remove logic keeps working. */
+  @media (prefers-reduced-motion: reduce) {
+    .spec,
+    .spec.is-removing {
+      animation-duration: 1ms;
     }
   }
 `;

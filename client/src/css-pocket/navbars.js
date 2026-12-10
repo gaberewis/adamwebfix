@@ -77,7 +77,8 @@ list-style: none;
 }
 
 .show-list{
- opacity: 1;
+border-radius : 9px;
+ opacity: .92;
   transform: translateY(0);
 }
 

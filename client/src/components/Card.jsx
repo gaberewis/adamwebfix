@@ -1,140 +1,251 @@
-import { RiLinksLine, RiArrowDownCircleFill, RiEdit2Fill, RiEyeFill } from "react-icons/ri";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { RiLinksLine, RiEdit2Fill, RiEyeFill } from "react-icons/ri";
 
+import Wrapper from "../css-pocket/card";
 
-const Card = ({ pages, deletePage, changeStatus }) => {
+/* ---------- subscription helpers ---------- */
+const DAY = 24 * 60 * 60 * 1000;
+const SUBSCRIPTION_DAYS = 31;
+const GRACE_DAYS = 4;
 
-    const [pageId, setPageId] = useState(null);
-    
-    const createTime = (page) => page.paymentData?.at(-1)?.create_time;
+const getCreateTime = (page) => page.paymentData?.at(-1)?.create_time;
 
-    const subscriptionEnd = (page) => Date.parse(createTime(page)) + 2678400000;
+const getSubscriptionEnd = (page) => {
+  const start = Date.parse(getCreateTime(page));
+  return Number.isNaN(start) ? null : start + SUBSCRIPTION_DAYS * DAY;
+};
 
-    const expire = (page) => subscriptionEnd(page) < Date.now();
+const isExpired = (page) => {
+  const end = getSubscriptionEnd(page);
+  return end !== null && end < Date.now();
+};
 
-    const toInActive = (id, status, page) => {
-        if (page.status == "active" && subscriptionEnd(page) + 345600000 < Date.now()) {
-            changeStatus(id, status)
-        }
+const isPastGracePeriod = (page) => {
+  const end = getSubscriptionEnd(page);
+  return end !== null && end + GRACE_DAYS * DAY < Date.now();
+};
+
+const formatDate = (ms) =>
+  new Date(ms).toLocaleDateString(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+
+const STATUS_CLASS = {
+  active: "text-success",
+  inactive: "text-danger",
+  blocked: "text-danger",
+};
+
+/* ---------- component ---------- */
+const Card = ({ pages, deletePage, changeStatus, busyId }) => {
+  const [copiedId, setCopiedId] = useState(null);
+  const copyTimer = useRef();
+  const markedInactive = useRef(new Set());
+
+  useEffect(() => () => clearTimeout(copyTimer.current), []);
+
+  // Mark pages past their grace period as inactive — after render, once per page.
+  useEffect(() => {
+    pages?.forEach((page) => {
+      if (
+        page.status === "active" &&
+        isPastGracePeriod(page) &&
+        !markedInactive.current.has(page._id)
+      ) {
+        markedInactive.current.add(page._id);
+        changeStatus(page._id, "inactive");
+      }
+    });
+  }, [pages, changeStatus]);
+
+  const copyLink = async (id) => {
+    const url = `${window.location.origin}/instant-page/${id}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedId(id);
+      clearTimeout(copyTimer.current);
+      copyTimer.current = setTimeout(() => setCopiedId(null), 2000);
+    } catch {
+      window.prompt("Copy this link:", url);
     }
-     
+  };
 
-    const displayStatus = (status, id) => {
-        switch (status) {
-            case "active":
-                return "Active";
-
-            case "deactivated":
-                return (<>Page deactivated by the user {" "}<span className="red under" onClick={() => {
-                    changeStatus(id, "active");
-                }}  >Activate page</span> </>);
-
-            case "blocked":
-                return (
-                    <>
-                        Page <span className="red" >blocked</span> {" "}
-                        <Link to="/#contact" className="under" >contact for support</Link>
-                    </>
-                );
-            default: return "Inactive";
-        }
+  const confirmDelete = (id) => {
+    if (window.confirm("Delete this page? This can’t be undone.")) {
+      deletePage(id);
     }
+  };
 
+  const renderStatus = (page) => {
+    switch (page.status) {
+      case "active":
+        return "Active";
+      case "deactivated":
+        return (
+          <>
+            Deactivated by you.{" "}
+            <button
+              type="button"
+              className="text-btn underline"
+              disabled={busyId === page._id}
+              onClick={() => changeStatus(page._id, "active")}
+            >
+              Activate page
+            </button>
+          </>
+        );
+      case "blocked":
+        return (
+          <>
+            This page is blocked.{" "}
+            <Link to="/#contact" className="text-btn underline">
+              Contact support
+            </Link>
+          </>
+        );
+      default:
+        return "Inactive";
+    }
+  };
+
+  if (!pages?.length) {
     return (
-        <div className="pages">
-            {
-                pages.map((page) => (
+      <Wrapper>
+        <div className="card-empty">
+          <p>You don’t have any pages yet.</p>
+          <Link to="/dashboard/create-page" className="pill-btn">
+            Create your first page
+          </Link>
+        </div>
+      </Wrapper>
+    );
+  }
 
-                    <div className="card" key={page._id} >
+  return (
+    <Wrapper>
+      <div className="card-list">
+        {pages.map((page) => {
+          const id = page._id;
+          const end = getSubscriptionEnd(page);
+          const expired = isExpired(page);
+          const isBusy = busyId === id;
+          const isBlocked = page.status === "blocked";
+          const thumb = page.images?.[0]?.imageUrl;
+          const showCopy = page.status === "active";
+          const showPublish = page.status === "inactive" && !end;
+          const hasSide = showCopy || showPublish;
 
-                        {toInActive(page._id, "inactive", page)}
-                        <div className="head">
-                            <img src={page.images[0]?.imageUrl} alt='Product-Thumbling' />
-                            <p>{page.product}</p>
-                        </div>
-                        <p className={`${page.status === 'active' ? "green" :
-                            page.status === 'inactive' ?
-                                "red" : ""}`} >{displayStatus(page.status, page._id)}</p>
-                        {
+          return (
+            <article
+              key={id}
+              className={`card ${isBusy ? "is-busy" : ""}`}
+              aria-busy={isBusy}
+            >
+              <div className={`card-head ${hasSide ? "has-side" : ""}`}>
+                {thumb && (
+                  <img
+                    className="card-thumb"
+                    src={thumb}
+                    alt={page.product || "Product"}
+                  />
+                )}
+                <h3 className="card-title">{page.product}</h3>
+              </div>
 
-                            createTime(page) && page.status !== "blocked" &&
-                            <p>
-                                Subscription ends on{" "}<b>
-                                    <span className={expire(page) && "red"}>
-                                        {new Date(
-                                            subscriptionEnd(page)
-                                        ).toLocaleDateString()}
-                                    </span> {" "}
-                                    {expire(page) &&
-                                        <div><Link className="red under" to={`/dashboard/checkout/${page._id}`}  >Renew subscription</Link></div>
-                                    }
+              <p className={STATUS_CLASS[page.status] ?? ""}>
+                {renderStatus(page)}
+              </p>
 
-                                </b>
-                            </p>
-                        }
+              {end && !isBlocked && (
+                <div className="card-subscription">
+                  <span>
+                    {expired ? "Subscription ended on " : "Subscription ends on "}
+                    <strong className={expired ? "text-danger" : undefined}>
+                      {formatDate(end)}
+                    </strong>
+                  </span>
+                  {expired && (
+                    <Link
+                      to={`/dashboard/checkout/${id}`}
+                      className="text-btn underline danger"
+                    >
+                      Renew subscription
+                    </Link>
+                  )}
+                </div>
+              )}
 
+              {hasSide && (
+                <div className="card-side">
+                  {showCopy && (
+                    <button
+                      type="button"
+                      className="pill-btn"
+                      onClick={() => copyLink(id)}
+                      aria-live="polite"
+                    >
+                      {copiedId === id ? (
+                        "Copied!"
+                      ) : (
+                        <>
+                          Copy link <RiLinksLine aria-hidden="true" />
+                        </>
+                      )}
+                    </button>
+                  )}
+                  {showPublish && (
+                    <Link to={`/dashboard/checkout/${id}`} className="pill-btn">
+                      Publish
+                    </Link>
+                  )}
+                </div>
+              )}
 
-                        <ul className='side-ul'  >
-
-                            {page.status === "active" &&
-                                <li
-                                    className="btn"
-                                    onClick={() => {
-                                        navigator.clipboard.writeText(
-                                            `${window.location.origin}/instant-page/${page._id}`
-                                        );
-                                        setPageId(page._id);
-                                    }}
-                                >
-                                    {pageId === page._id ? 'copied' : <span>Copy Link <RiLinksLine color='#fff' /></span>} </li>
-                            }
-
-
-
-                            {
-                                page.status === "inactive" && !createTime(page) &&
-                                <li  ><Link className="btn" to={`/dashboard/checkout/${page._id}`}  >Publish</Link></li>
-
-                            }
-                        </ul>
-
-                        {
-                            page.status !== "blocked" &&
-
-                            <div className="uls">
-                                <ul className='main-ul'>
-                                    <li><Link to={`/dashboard/edit-page/${page._id}`} >Edit <RiEdit2Fill className="icon" /> </Link></li>
-                                    <li><Link to={`/instant-page/${page._id}`}   >Preview <RiEyeFill className="icon" /></Link></li>
-
-
-                                    {page.status === "active" &&
-                                        <li onClick={() => changeStatus(page._id, "deactivated")} >Deactivate </li>
-                                    }
-
-                                    <li
-                                        className="red"
-                                        onClick={() => {
-                                            if (window.confirm("Are you sure you want to delete this page?")) {
-                                                deletePage(page._id);
-                                            }
-                                        }}
-                                    >
-                                        Delete
-                                    </li>
-
-
-                                </ul>
-
-                            </div>
-
-                        }
-                    </div>
-
-                ))
-            }
-        </div >
-    )
-}
+              {!isBlocked && (
+                <ul className="card-actions">
+                  <li>
+                    <Link to={`/dashboard/edit-page/${id}`} className="text-btn">
+                      Edit <RiEdit2Fill aria-hidden="true" />
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to={`/instant-page/${id}`} className="text-btn">
+                      Preview <RiEyeFill aria-hidden="true" />
+                    </Link>
+                  </li>
+                  {page.status === "active" && (
+                    <li>
+                      <button
+                        type="button"
+                        className="text-btn"
+                        disabled={isBusy}
+                        onClick={() => changeStatus(id, "deactivated")}
+                      >
+                        Deactivate
+                      </button>
+                    </li>
+                  )}
+                  <li className="push-right">
+                    <button
+                      type="button"
+                      className="text-btn danger"
+                      disabled={isBusy}
+                      onClick={() => confirmDelete(id)}
+                    >
+                      Delete
+                    </button>
+                  </li>
+                </ul>
+              )}
+            </article>
+          );
+        })}
+      </div>
+    </Wrapper>
+  );
+};
 
 export default Card;

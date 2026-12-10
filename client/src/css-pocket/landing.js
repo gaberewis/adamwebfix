@@ -1,116 +1,123 @@
 import styled from "styled-components";
 
-const Stl = styled.section`
+/* Page layout only — Card styles itself. */
+const Wrapper = styled.section`
+  width: 90%;
+  max-width: 992px;
+  margin: 0 auto;
+  padding: 2.5rem 0 3rem;
+  color: var(--grey-600);
 
-width : 90vw;
-margin : 0 auto;
-padding-top : 2rem;
-max-width : 992px;
-color :  var(--grey-600); 
-font-weight : 600;
+  /* ---------- header ---------- */
+  .landing-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    max-width: 600px;
+    margin: 0 auto;
+  }
 
-li, a {
-cursor : pointer;
-}
-.btn {
-background :var(--grey-700); 
-color : var(--grey-50);
-border-radius :  20px;
-font-weight : 600;
-cursor : pointer; 
-font-size : clamp(.9rem, 1vw, 1rem);
-padding : .2rem .7rem;
+  .landing-title {
+    margin: 0;
+    font-size: clamp(1.4rem, 2.5vw, 1.75rem);
+    line-height: 1.2;
+    color: var(--grey-800, #222);
+  }
 
-}
+  .landing-subtitle {
+    margin: 0.25rem 0 0;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--grey-500, #777);
+  }
 
+  /* ---------- create button ---------- */
+  .create-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4em;
+    min-height: 2.5rem;
+    padding: 0.4em 1.1em;
+    border-radius: 999px;
+    background: var(--grey-700);
+    color: var(--grey-50);
+    font-size: clamp(0.9rem, 1vw, 1rem);
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, transform 0.1s ease;
 
-.green{
-color : green;
-}
-.red{
-color:  #E0115F
-}
-.under{
-text-decoration : underline;
-cursor : pointer;
-}
+    svg {
+      flex-shrink: 0;
+      font-size: 1.2em;
+    }
 
+    &:hover {
+      background: var(--grey-800, #222);
+    }
 
-.pages {
-display : flex;
-flex-direction : column;
-gap : 2rem;
-margin-top: 3rem;
-align-items : center;
-margin-bottom : 3rem;
-}
+    &:active {
+      transform: translateY(1px);
+    }
 
-.card{
-position : relative;
-display : flex;
-flex-direction : column;
-gap : 2.5rem;
-background-color : #fff;
-padding: 4rem 2rem 3rem;
-border-radius : 7px;
-width : 100%;
-max-width : 600px;
-box-shadow: var(--shadow-1);
+    &:focus-visible {
+      outline: 2px solid var(--grey-700);
+      outline-offset: 2px;
+    }
+  }
 
+  /* ---------- error alert ---------- */
+  .alert {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    max-width: 600px;
+    margin: 1.5rem auto 0;
+    padding: 0.75rem 1rem;
+    border-left: 4px solid #e0115f;
+    border-radius: 7px;
+    background: #ffe4ec;
+    color: #9f1239;
+    font-weight: 500;
+  }
 
+  .alert-dismiss {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    font-size: 1.1rem;
+    cursor: pointer;
 
+    &:hover {
+      background: rgba(159, 18, 57, 0.1);
+    }
 
+    &:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 2px;
+    }
+  }
 
-
-img{
-max-width : 100px;
-margin-bottom : 1rem;
-
-
-}
-
-.side-ul{
-position : absolute;
-top : 2rem;
-right : 2rem;
-display : flex;
-flex-direction : column;
-gap : .8rem;
-
-}
-
-
-.uls{
-position : relative;
-opacity : .9;
-list-style: none;
-font-size:  clamp(.9rem, 1vw, 1rem);
-}
-
-.main-ul{
-display : flex;
-gap : .8rem;
-
-}
-
-.main-ul li:nth-child(3){
-cursor : pointer;
-}
-
-
-
-.icon{
-font-size : 18px;
- transform: translateY(3px);
-}
-
-
-}
-//  end of the card
-
-
-
+  @media (prefers-reduced-motion: reduce) {
+    .create-btn {
+      transition: none;
+    }
+    .create-btn:active {
+      transform: none;
+    }
+  }
 `;
 
-
-export default Stl;
+export default Wrapper;

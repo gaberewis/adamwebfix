@@ -44,6 +44,7 @@ html {
   --pure-green :#008000; 
   --small-text: 0.875rem;
   --extra-small-text: 0.7em;
+  
   /* rest of the vars */
 
   --border-radius: 1rem;
@@ -54,7 +55,7 @@ html {
   --fluid-width: 90vw;
   --nav-height: 6rem;
   /* box shadow*/
-  --shadow-1: 0 1px 3px 0 rgba(0, 0, 0, 0.2), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  --shadow-1: 0 1px 1px 0 rgba(0, 0, 0, 0.1), 0 1px 1px 0 rgba(0, 0, 0, 0.03);
   --shadow-2: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
     0 2px 4px -1px rgba(0, 0, 0, 0.06);
   --shadow-3: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
@@ -375,6 +376,8 @@ button:disabled {
 
  .error {
     margin: 0;
+    margin-top: .5rem;
+    margin-bottom: .5rem;
     padding: 0.75rem 1rem;
     border-left: 4px solid var(--red);
     border-radius: 6px;

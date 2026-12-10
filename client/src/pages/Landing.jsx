@@ -1,49 +1,97 @@
-import { Link,  useNavigate } from "react-router-dom";
-import Stl from "../css-pocket/landing";
-import { Card } from '../components';
+import { useCallback, useState } from "react";
+import { Link, useRevalidator } from "react-router-dom";
 import axios from "axios";
-import { DashboardContext } from './Dashboard';
+import { RiAddLine, RiCloseLine } from "react-icons/ri";
 
+import Wrapper from "../css-pocket/landing";
+import { Card } from "../components";
+import { DashboardContext } from "./Dashboard";
 
+const getErrorMsg = (error) =>
+  error.response?.data?.msg || "Something went wrong. Please try again.";
 
 const Landing = () => {
+  const { pages } = DashboardContext();
+  const revalidator = useRevalidator();
 
-    const navigate = useNavigate();
-    
-     const  { pages }  = DashboardContext();
+  const [busyId, setBusyId] = useState(null);
+  const [error, setError] = useState("");
 
-    const deletePage = async (id) => {
-        try {
-            await axios.delete(`/api/page/${id}`);
-            return navigate('/dashboard');
+  // Run a request for one page, then re-run the dashboard loader
+  // so the list refreshes without a full navigation.
+  const runForPage = useCallback(
+    async (id, request) => {
+      setBusyId(id);
+      setError("");
+      try {
+        await request();
+        revalidator.revalidate();
+      } catch (err) {
+        setError(getErrorMsg(err));
+      } finally {
+        setBusyId(null);
+      }
+    },
+    // revalidator.revalidate is stable; the revalidator object is not
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
 
-        } catch (error) {
-            console.log(
-                "Delete page error:",
-                error.response?.data?.msg || "Something went wrong."
-            );
-        }
-    };
+  const deletePage = useCallback(
+    (id) => runForPage(id, () => axios.delete(`/api/page/${id}`)),
+    [runForPage]
+  );
 
-    const changeStatus = async(id, status)=>{
+  const changeStatus = useCallback(
+    (id, status) =>
+      runForPage(id, () =>
+        axios.patch(`/api/page/change-status/${id}`, { status })
+      ),
+    [runForPage]
+  );
 
-        try {
-            await  axios.patch(`/api/page/change-status/${id}`, { status }  );
-            return navigate('/dashboard');
-        } catch (error) {
-            console.log("Deactivate error: ", error.response?.data?.msg || 'Somthing went wrong');
-        }
-    }
+  const count = pages?.length ?? 0;
 
-    return (<Stl>
-        <Link to='/dashboard/create-page' className="btn"  >Create new page</Link>
+  return (
+    <Wrapper>
+      <header className="landing-header">
+        <div>
+          <h2 className="landing-title">Your pages</h2>
+          {count > 0 && (
+            <p className="landing-subtitle">
+              {count} {count === 1 ? "page" : "pages"}
+            </p>
+          )}
+        </div>
+        {pages.length > 0 && <Link to="/dashboard/create-page" className="create-btn">
+          <RiAddLine aria-hidden="true" />
+          Create new page
+        </Link>}
 
-        <Card pages={pages}
-         deletePage={deletePage} 
-         changeStatus={changeStatus}
-        />
+      </header>
 
-    </Stl>)
-}
+      {error && (
+        <div className="alert" role="alert">
+          <span>{error}</span>
+          <button
+            type="button"
+            className="alert-dismiss"
+            onClick={() => setError("")}
+            aria-label="Dismiss error"
+          >
+            <RiCloseLine aria-hidden="true" />
+          </button>
+        </div>
+      )}
+
+      <Card
+        pages={pages}
+        deletePage={deletePage}
+        changeStatus={changeStatus}
+        busyId={busyId}
+      />
+    </Wrapper>
+  );
+};
 
 export default Landing;
