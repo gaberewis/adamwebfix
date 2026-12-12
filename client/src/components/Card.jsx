@@ -321,7 +321,6 @@ const Card = ({
                     <button
                       type="button"
                       className="text-btn danger"
-                      disabled={isBusy}
                       onClick={() => confirmDelete(id)}
                       aria-label={`Delete ${page.product || "page"}`}
                     >

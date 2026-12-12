@@ -59,8 +59,8 @@ const Landing = () => {
 
   const deletePage = useCallback(
     (id) =>
-      runForPage(id, () =>
-        axios.delete(`/api/page/${id}`)
+      runForPage(id, async() =>
+       await axios.delete(`/api/page/${id}`)
       ),
     [runForPage]
   );
