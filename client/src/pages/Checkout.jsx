@@ -21,7 +21,7 @@ console.log(page._id);
       });
 
       if (res.data.success) {
-        navigate("/dashboard");
+        navigate("/dashboard", { replace: true });
       } else {
         console.log(res.data.msg);
       }

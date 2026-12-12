@@ -176,7 +176,7 @@ const Stl = styled.main`
     padding: 0;
     border: 0;
     background: none;
-    color: var(--red);
+    color: var(--red-mid);
     cursor: pointer;
     border-radius: 50%;
     transition: transform 0.15s;

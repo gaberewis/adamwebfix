@@ -22,7 +22,7 @@ const Stl = styled.main`
 
 h5{
 font-weight : 700;
-color : var(--red);
+color : var(--red-mid);
 font-size : 1.1rem;
 }
 
@@ -82,7 +82,7 @@ font-size : 1.1rem;
   }
 
   .price span:first-child {
-    color: var(--red);
+    color: var(--red-mid);
     font-size: 1.2rem;
   }
       }
@@ -156,7 +156,7 @@ flex-direction : column;
 }
 
     .price span:nth-child(1) {
-    color : var(--red);
+    color : var(--red-mid);
     } 
 
   img {

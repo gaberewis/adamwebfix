@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { Link, useRevalidator } from "react-router-dom";
+import { Link, useLoaderData, useRevalidator } from "react-router-dom";
 import axios from "axios";
 import { RiAddLine, RiCloseLine } from "react-icons/ri";
 
@@ -11,7 +11,8 @@ const getErrorMsg = (error) =>
   error.response?.data?.msg || "Something went wrong. Please try again.";
 
 const Landing = () => {
-  const { pages } = DashboardContext();
+
+  const { pages } = useLoaderData();
   const revalidator = useRevalidator();
 
   const [busyId, setBusyId] = useState(null);
@@ -43,10 +44,13 @@ const Landing = () => {
   );
 
   const changeStatus = useCallback(
-    (id, status) =>
-      runForPage(id, () =>
-        axios.patch(`/api/page/change-status/${id}`, { status })
-      ),
+    (id, status) =>{
+         runForPage(id, async() =>
+      await  axios.patch(`/api/page/change-status/${id}`, { status })
+      );
+  
+    },
+   
     [runForPage]
   );
 

@@ -38,6 +38,7 @@ const router = createBrowserRouter([
     children: [
       {
         index: true,
+        loader: loader.getUser,
         element: <Landing />,
       },
       {

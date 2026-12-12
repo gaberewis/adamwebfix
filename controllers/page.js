@@ -365,7 +365,7 @@ export const capturePayment = async (req, res) => {
       },
       {
         new: true,
-        runValidators: true,
+       
       }
     );
 

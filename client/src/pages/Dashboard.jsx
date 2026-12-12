@@ -1,12 +1,14 @@
 import { Outlet, useNavigate, useLoaderData } from 'react-router-dom';
 import axios from 'axios';
 import { Navbar } from '../components'
-import { useContext, createContext } from 'react';
+import { useContext, createContext, useState } from 'react';
 
 
 const DashContext = createContext();
 const Dashboard = () => {
+
     const { user, pages } = useLoaderData();
+    
 
     const navigate = useNavigate();
     const logout = async () => {
@@ -23,10 +25,11 @@ const Dashboard = () => {
                 logout,
                 user,
                 pages,
+               
             }}
         >
             <Navbar dashboard={true} logout={logout} />
-            < Outlet />
+            < Outlet  />
         </DashContext.Provider>
     )
 }
