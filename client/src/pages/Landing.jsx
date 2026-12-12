@@ -5,7 +5,7 @@ import { RiAddLine, RiCloseLine } from "react-icons/ri";
 
 import Wrapper from "../css-pocket/landing";
 import { Card } from "../components";
-import { DashboardContext } from "./Dashboard";
+
 
 const getErrorMsg = (error) =>
   error.response?.data?.msg || "Something went wrong. Please try again.";
@@ -46,9 +46,9 @@ const Landing = () => {
   const changeStatus = useCallback(
     (id, status) =>{
          runForPage(id, async() =>
-      await  axios.patch(`/api/page/change-status/${id}`, { status })
+       await axios.patch(`/api/page/change-status/${id}`, { status })
       );
-  
+      setRfresh(!refresh)
     },
    
     [runForPage]
