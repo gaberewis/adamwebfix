@@ -42,10 +42,11 @@ gap : .6rem;
 
 
 .user-list{
-
 position : absolute;
-top : 2.8rem;
+top : 2.3rem;
 right : 1.8rem;
+cursor : pointer;
+
 }
 .user-list div:first-child {
   display: flex;

@@ -21,41 +21,7 @@ const Wrapper = styled.div`
   }
 
   /* ---------- shared: pill button (Copy link / Publish) ---------- */
-  .pill-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.4em;
-    min-height: 2.25rem;
-    padding: 0.35em 1em;
-    border: 1px solid transparent;
-    border-radius: 999px;
-    background: var(--grey-700);
-    color: var(--grey-50);
-    font: inherit;
-    font-size: clamp(0.9rem, 1vw, 1rem);
-    font-weight: 600;
-    line-height: 1.2;
-    text-decoration: none;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: background-color 0.15s ease, transform 0.1s ease;
-
-    svg {
-      flex-shrink: 0;
-      font-size: 1.1em;
-    }
-    &:hover {
-      background: var(--grey-800, #222);
-    }
-    &:active {
-      transform: translateY(1px);
-    }
-    &:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-  }
+ 
 
   /* ---------- shared: text action (Edit / Preview / Delete ...) ---------- */
   .text-btn {

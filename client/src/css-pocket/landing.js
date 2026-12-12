@@ -33,40 +33,49 @@ const Wrapper = styled.section`
     color: var(--grey-500, #777);
   }
 
-  /* ---------- create button ---------- */
-  .create-btn {
+  /* ---------- buttons ---------- */
+ .pill-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.4em;
-    min-height: 2.5rem;
-    padding: 0.4em 1.1em;
+    min-height: 2.25rem;
+    padding: 0rem .6rem;
+    border: 1px solid transparent;
     border-radius: 999px;
-    background: var(--grey-700);
-    color: var(--grey-50);
-    font-size: clamp(0.9rem, 1vw, 1rem);
+    font: inherit;
+    font-size: clamp(0.875rem, .9vw, .92rem);
     font-weight: 600;
     line-height: 1.2;
     text-decoration: none;
     white-space: nowrap;
+    cursor: pointer;
+    min-width : 100px;
     transition: background-color 0.15s ease, transform 0.1s ease;
 
     svg {
       flex-shrink: 0;
-      font-size: 1.2em;
+      font-size: 1.1em;
     }
-
     &:hover {
-      background: var(--grey-800, #222);
+      background: var(--grey-300, #777);
     }
-
     &:active {
       transform: translateY(1px);
     }
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
 
-    &:focus-visible {
-      outline: 2px solid var(--grey-700);
-      outline-offset: 2px;
+  .create{
+  background-color: var(--grey-800);
+  border readius : 5px;
+  color: var(--grey-50);
+  &:hover {
+  opacity : 1;
+  background-color: var(--grey-400);
     }
   }
 

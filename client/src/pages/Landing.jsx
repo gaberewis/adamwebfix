@@ -1,82 +1,119 @@
+
 import { useCallback, useState } from "react";
-import { Link, useLoaderData, useRevalidator } from "react-router-dom";
+import {
+  Link,
+  useLoaderData,
+  useRevalidator,
+} from "react-router-dom";
+
 import axios from "axios";
-import { RiAddLine, RiCloseLine } from "react-icons/ri";
+
+import {
+  RiAddLine,
+  RiCloseLine,
+} from "react-icons/ri";
 
 import Wrapper from "../css-pocket/landing";
 import { Card } from "../components";
 
+/* ---------- Error helper ---------- */
 
 const getErrorMsg = (error) =>
-  error.response?.data?.msg || "Something went wrong. Please try again.";
+  error.response?.data?.msg ||
+  error.message ||
+  "Something went wrong. Please try again.";
+
+/* ---------- Component ---------- */
 
 const Landing = () => {
-
-  const { pages } = useLoaderData();
-  const revalidator = useRevalidator();
+  const { pages = [] } = useLoaderData();
+  const { revalidate } = useRevalidator();
 
   const [busyId, setBusyId] = useState(null);
   const [error, setError] = useState("");
 
-  // Run a request for one page, then re-run the dashboard loader
-  // so the list refreshes without a full navigation.
+  /* ---------- Run page action ---------- */
+
   const runForPage = useCallback(
     async (id, request) => {
+      // Prevent duplicate requests for the same or another page.
+      if (busyId !== null) return;
+
       setBusyId(id);
       setError("");
+
       try {
         await request();
-        revalidator.revalidate();
+
+        revalidate();
       } catch (err) {
         setError(getErrorMsg(err));
       } finally {
         setBusyId(null);
       }
     },
-    // revalidator.revalidate is stable; the revalidator object is not
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    []
+    [busyId, revalidate]
   );
+
+  /* ---------- Delete page ---------- */
 
   const deletePage = useCallback(
-    (id) => runForPage(id, () => axios.delete(`/api/page/${id}`)),
+    (id) =>
+      runForPage(id, () =>
+        axios.delete(`/api/page/${id}`)
+      ),
     [runForPage]
   );
+
+  /* ---------- Change page status ---------- */
 
   const changeStatus = useCallback(
-    (id, status) =>{
-         runForPage(id, async() =>
-       await axios.patch(`/api/page/change-status/${id}`, { status })
-      );
-      setRfresh(!refresh)
-    },
-   
+    (id, status) =>
+      runForPage(id, () =>
+        axios.patch(`/api/page/change-status/${id}`, {
+          status,
+        })
+      ),
     [runForPage]
   );
 
-  const count = pages?.length ?? 0;
+  /* ---------- Dashboard information ---------- */
+
+  const count = pages.length;
+
+  /* ---------- Render ---------- */
 
   return (
     <Wrapper>
+      {/* ---------- Header ---------- */}
+
       <header className="landing-header">
         <div>
-          <h2 className="landing-title">Your pages</h2>
+          <h2 className="landing-title">
+            Your pages
+          </h2>
+
           {count > 0 && (
             <p className="landing-subtitle">
               {count} {count === 1 ? "page" : "pages"}
             </p>
           )}
         </div>
-        {pages.length > 0 && <Link to="/dashboard/create-page" className="create-btn">
-          <RiAddLine aria-hidden="true" />
+        {pages.length > 0 && <Link
+          to="/dashboard/create-page"
+          className="pill-btn create"
+        >
           Create new page
         </Link>}
 
       </header>
 
+      {/* ---------- Error message ---------- */}
+
       {error && (
         <div className="alert" role="alert">
           <span>{error}</span>
+
           <button
             type="button"
             className="alert-dismiss"
@@ -87,6 +124,8 @@ const Landing = () => {
           </button>
         </div>
       )}
+
+      {/* ---------- Pages ---------- */}
 
       <Card
         pages={pages}
