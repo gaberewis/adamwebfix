@@ -1,6 +1,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { MdOutlinePublish } from "react-icons/md";
 import {
   RiLinksLine,
   RiEdit2Fill,
@@ -270,9 +271,10 @@ const Card = ({
                   {showPublish && (
                     <Link
                       to={`/dashboard/checkout/${id}`}
-                      className="pill-btn"
+                      
                     >
-                      Publish
+                      <button className="pill-btn" >
+                      Publish <MdOutlinePublish/></button>
                     </Link>
                   )}
                 </div>
