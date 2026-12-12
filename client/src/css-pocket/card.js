@@ -98,9 +98,7 @@ const Wrapper = styled.div`
     &:hover {
       box-shadow: var(--shadow-2, var(--shadow-1));
     }
-    &.is-busy {
-      opacity: 0.6;
-    }
+  
     p {
       margin: 0;
     }

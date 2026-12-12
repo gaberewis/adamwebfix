@@ -172,7 +172,7 @@ const Card = ({
           const end = getSubscriptionEnd(page);
           const subscriptionStatus = getSubscriptionStatus(page);
 
-          const isBusy = busyId === id;
+       
           const isBlocked = page.status === "blocked";
 
           const thumb = page.images?.[0]?.imageUrl;
@@ -191,8 +191,8 @@ const Card = ({
           return (
             <article
               key={id}
-              className={`card ${isBusy ? "is-busy" : ""}`}
-              aria-busy={isBusy}
+              
+              
             >
               {/* ---------- Card header ---------- */}
 
@@ -309,7 +309,7 @@ const Card = ({
                       <button
                         type="button"
                         className="text-btn"
-                        disabled={isBusy}
+                      
                         onClick={() =>
                           changeStatus(id, "deactivated")
                         }

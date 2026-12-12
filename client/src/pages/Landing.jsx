@@ -28,8 +28,6 @@ const getErrorMsg = (error) =>
 const Landing = () => {
   const { pages = [] } = useLoaderData();
   const { revalidate } = useRevalidator();
-
-  const [busyId, setBusyId] = useState(null);
   const [error, setError] = useState("");
 
   /* ---------- Run page action ---------- */
@@ -37,9 +35,9 @@ const Landing = () => {
   const runForPage = useCallback(
     async (id, request) => {
       // Prevent duplicate requests for the same or another page.
-      if (busyId !== null) return;
+      
 
-      setBusyId(id);
+  
       setError("");
 
       try {
@@ -48,11 +46,9 @@ const Landing = () => {
         revalidate();
       } catch (err) {
         setError(getErrorMsg(err));
-      } finally {
-        setBusyId(null);
-      }
+      } 
     },
-    [busyId, revalidate]
+    [revalidate]
   );
 
   /* ---------- Delete page ---------- */
@@ -131,7 +127,7 @@ const Landing = () => {
         pages={pages}
         deletePage={deletePage}
         changeStatus={changeStatus}
-        busyId={busyId}
+       
       />
     </Wrapper>
   );

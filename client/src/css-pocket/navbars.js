@@ -61,7 +61,7 @@ const Stl = styled.main`
   }
 
   .hidden {
-    z-index: -999;
+    
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -88,7 +88,7 @@ const Stl = styled.main`
   }
 
   .show-list {
-  z-index: 999;
+ 
     opacity: 0.95;
     visibility: visible;
     pointer-events: auto;
