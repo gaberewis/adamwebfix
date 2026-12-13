@@ -16,7 +16,7 @@ const DAY = 24 * 60 * 60 * 1000;
 const SUBSCRIPTION_DAYS = 31;
 const GRACE_DAYS = 4;
 
-/* ---------- Subscription helpers ---------- */
+/* ---------- Subscription helpers done---------- */
 
 const getSubscriptionEnd = (page) => {
   const payment = page.paymentData?.at(-1);
