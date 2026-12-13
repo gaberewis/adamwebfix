@@ -45,11 +45,9 @@ const Stl = styled.main`
     gap: 0.6rem;
   }
 
+  /* User dropdown parent */
   .user-list {
-    position: absolute;
-    top: 2.3rem;
-    right: 1.8rem;
-    z-index: 10;
+    position: relative;
     cursor: pointer;
 
     > div:first-child {
@@ -60,8 +58,13 @@ const Stl = styled.main`
     }
   }
 
+  /* Dropdown */
   .hidden {
-    z-index: -999;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    z-index: 100;
+
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -84,15 +87,19 @@ const Stl = styled.main`
     transition:
       opacity 0.25s ease,
       transform 0.25s ease,
-      visibility 0.25s ease;
+      visibility 0s linear 0.25s;
   }
 
   .show-list {
-  z-index: 999;
     opacity: 0.95;
     visibility: visible;
     pointer-events: auto;
     transform: translateY(0);
+
+    transition:
+      opacity 0.25s ease,
+      transform 0.25s ease,
+      visibility 0s;
   }
 
   .logout {
@@ -103,10 +110,6 @@ const Stl = styled.main`
     .main {
       padding: 1.2rem;
       gap: 0.75rem;
-    }
-
-    .user-list {
-      right: 1rem;
     }
 
     .contact {

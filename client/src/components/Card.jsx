@@ -152,7 +152,7 @@ const Card = ({
 
           <Link
             to="/dashboard/create-page"
-            className="pill-btn create"
+            className="pill-btn create-btn"
           >
             Create your first page
           </Link>

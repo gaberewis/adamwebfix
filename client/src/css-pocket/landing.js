@@ -69,7 +69,7 @@ const Wrapper = styled.section`
     }
   }
 
-  .create{
+  .create-btn{
   background-color: var(--grey-800);
   border readius : 5px;
   color: var(--grey-50);

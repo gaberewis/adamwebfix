@@ -99,12 +99,11 @@ const Landing = () => {
             </p>
           )}
         </div>
-        {pages.length > 0 && <Link
-          to="/dashboard/create-page"
-          className="pill-btn create"
-        >
-          Create new page
-        </Link>}
+       {pages?.length > 0 && (
+  <Link to="/dashboard/create-page" className="pill-btn create-btn">
+    Create new page
+  </Link>
+)}
 
       </header>
 
