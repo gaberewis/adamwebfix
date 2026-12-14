@@ -31,6 +31,7 @@ const router = createBrowserRouter([
     errorElement: <Error />,
   },
   {
+    id: "dashboard",
     path: "dashboard",
     element: <Dashboard />,
     loader: loader.getUser,
@@ -39,6 +40,8 @@ const router = createBrowserRouter([
       {
         index: true,
         element: <Landing />,
+      
+
       },
       {
         path: "create-page",
