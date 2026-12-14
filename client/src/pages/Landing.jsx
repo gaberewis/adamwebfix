@@ -2,7 +2,7 @@
 import { useState } from "react";
 import {
   Link,
-  useLoaderData,
+  useRouteLoaderData,
   useRevalidator,
 } from "react-router-dom";
 
@@ -25,7 +25,7 @@ const getErrorMsg = (error) =>
 /* ---------- Component ---------- */
 
 const Landing = () => {
-  const { pages = [] } = useLoaderData();
+  const { pages = [] } = useRouteLoaderData("dashboard");
   const { revalidate } = useRevalidator();
 
   const [busyId, setBusyId] = useState(null);

@@ -1,5 +1,5 @@
 
-import { useLoaderData, useNavigate } from "react-router-dom";
+import { useLoaderData, useNavigate,   useRevalidator } from "react-router-dom";
 import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
 import axios from "axios";
 import Stl from '../css-pocket/checkouts';
@@ -7,6 +7,7 @@ import Stl from '../css-pocket/checkouts';
 
 
 const Checkout = () => {
+  const { revalidate } = useRevalidator();
   const navigate = useNavigate();
   const { page } = useLoaderData();
 console.log(page._id);
@@ -21,6 +22,7 @@ console.log(page._id);
       });
 
       if (res.data.success) {
+        revalidate();
         navigate("/dashboard", { replace: true });
       } else {
         console.log(res.data.msg);

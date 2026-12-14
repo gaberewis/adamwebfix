@@ -30,7 +30,7 @@ const Page = () => {
     useEffect(() => {
         setShowReport(false);
     }, [_id]);
-console.log(userid)
+
     if (page.status !== "active" && !userid) {
 
         return (

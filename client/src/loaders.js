@@ -4,6 +4,7 @@ import axios from "axios";
 export const getUser = async () => {
   try {
     const { data } = await axios.get('/api/user/getuser');
+    console.log(data);
     return data;
   } catch (error) {
     console.error(
