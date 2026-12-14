@@ -1,5 +1,5 @@
 
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import {
   Link,
   useLoaderData,
@@ -9,7 +9,6 @@ import {
 import axios from "axios";
 
 import {
-  RiAddLine,
   RiCloseLine,
 } from "react-icons/ri";
 
@@ -34,7 +33,7 @@ const Landing = () => {
 
   /* ---------- Run page action ---------- */
 
-  const runForPage = useCallback(
+  const runForPage =
     async (id, request) => {
       // Prevent duplicate requests for the same or another page.
       if (busyId !== null) return;
@@ -51,31 +50,25 @@ const Landing = () => {
       } finally {
         setBusyId(null);
       }
-    },
-    [busyId, revalidate]
-  );
+    }
 
   /* ---------- Delete page ---------- */
 
-  const deletePage = useCallback(
-    (id) =>
-      runForPage(id, async() =>
-       await axios.delete(`/api/page/${id}`)
-      ),
-    [runForPage]
-  );
-
+  const deletePage = (id) =>
+      runForPage(id, async () =>
+        axios.delete(`/api/page/${id}`)
+      );
+  
   /* ---------- Change page status ---------- */
 
-  const changeStatus = useCallback(
+  const changeStatus =
     (id, status) =>
       runForPage(id, () =>
         axios.patch(`/api/page/change-status/${id}`, {
           status,
         })
-      ),
-    [runForPage]
-  );
+      );
+
 
   /* ---------- Dashboard information ---------- */
 
@@ -99,11 +92,11 @@ const Landing = () => {
             </p>
           )}
         </div>
-       {pages?.length > 0 && (
-  <Link to="/dashboard/create-page" className="pill-btn create-btn">
-    Create new page
-  </Link>
-)}
+        {pages?.length > 0 && (
+          <Link to="/dashboard/create-page" className="pill-btn create-btn">
+            Create new page
+          </Link>
+        )}
 
       </header>
 

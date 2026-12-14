@@ -38,7 +38,6 @@ const router = createBrowserRouter([
     children: [
       {
         index: true,
-        loader: loader.getUser,
         element: <Landing />,
       },
       {
@@ -106,6 +105,10 @@ const router = createBrowserRouter([
     element: <MsgReceived />,
     errorElement: <Error />,
   },
+  {
+  path: "*",
+  element: <Error />,
+}
 
 ]);
 
