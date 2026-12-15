@@ -54,14 +54,30 @@ export const login = async (req, res) => {
 
 
 
-export const getUser = async (req, res) => {
-  const user = req.user 
-  
-  if(!user) throw new CustomError(401, 'Invalid credentials');
-  const pages = await Page.find({ userid: user.userId }).sort({ createdAt: -1 });
-  res.status(200).json({ user, pages : pages || null  });
-};
 
+export const getUser = async (req, res) => {
+  const user = req.user;
+
+  if (!user) throw new CustomError(401, 'Invalid credentials');
+
+  const expiredPage = new Date(Date.now() - 43200000);
+
+  await Page.updateMany(
+    {
+      userid: user.userId,
+      "paymentData.captureDate": { $lt: expiredPage },
+      status: { $ne: "inactive" }
+    },
+    {
+      $set: { status: "inactive" }
+    }
+  );
+
+  const pages = await Page.find({ userid: user.userId })
+    .sort({ createdAt: -1 });
+
+  res.status(200).json({ user, pages });
+};
 
 
 export const editUser = async (req, res) => {

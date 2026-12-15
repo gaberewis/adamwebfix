@@ -13,11 +13,11 @@ import Wrapper from "../css-pocket/card";
 /* ---------- Subscription configuration ---------- */
 
 // const DAY = 24 * 60 * 60 * 1000;
-const DAY = 1000;
-const SUBSCRIPTION_DAYS = 31;
+const DAY = 1;
+const SUBSCRIPTION_DAYS = 43200000; 
 // const GRACE_DAYS = 4;
-const GRACE_DAYS = 15;
-const hasExpired = SUBSCRIPTION_DAYS + GRACE_DAYS * DAY;
+const GRACE_DAYS = 0;
+
 
 /* ---------- Subscription helpers done---------- */
 
