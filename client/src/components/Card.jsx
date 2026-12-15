@@ -12,15 +12,18 @@ import Wrapper from "../css-pocket/card";
 
 /* ---------- Subscription configuration ---------- */
 
-const DAY = 24 * 60 * 60 * 1000;
+// const DAY = 24 * 60 * 60 * 1000;
+const DAY = 1000;
 const SUBSCRIPTION_DAYS = 31;
-const GRACE_DAYS = 4;
+// const GRACE_DAYS = 4;
+const GRACE_DAYS = 15;
+const hasExpired = SUBSCRIPTION_DAYS + GRACE_DAYS * DAY;
 
 /* ---------- Subscription helpers done---------- */
 
 const getSubscriptionEnd = (page) => {
   const payment = page.paymentData?.at(-1);
-  const timestamp = Date.parse(payment?.create_time);
+  const timestamp = Date.parse(payment?.captureDate);
 
   if (!Number.isFinite(timestamp)) return null;
 
@@ -271,7 +274,7 @@ const Card = ({
                   {showPublish && (
                     <Link
                       to={`/dashboard/checkout/${id}`}
-                      
+
                     >
                       <button className="pill-btn" >
                       Publish <MdOutlinePublish/></button>
