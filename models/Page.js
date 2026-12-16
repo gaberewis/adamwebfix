@@ -47,6 +47,7 @@ const pagesSchema = new mongoose.Schema(
     whatsapp: { type: String, trim: true },
     address: { type: String, trim: true },
     paymentData: [paymenSchema],
+    lastPayment : Number,
     order: {
       type: String,
       enum: ["whatsapp", "phone", "email"],

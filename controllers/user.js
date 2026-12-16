@@ -60,12 +60,12 @@ export const getUser = async (req, res) => {
 
   if (!user) throw new CustomError(401, 'Invalid credentials');
 
-  const expiredPage = new Date(Date.now() - 43200000);
+  const expiredPage = Date.now() - 30000;
 
   await Page.updateMany(
     {
       userid: user.userId,
-      "paymentData.captureDate": { $lt: expiredPage },
+      lastPayment : { $lt: expiredPage },
       status: { $ne: "inactive" }
     },
     {

@@ -138,9 +138,9 @@ export const getPage = async (req, res) => {
 export const changeStatus = async (req, res) => {
   const { status } = req.body;
   const isStatus = ["active", "inactive", "deactivated", "blocked"];
-  if(!isStatus.includes(status)) throw new CustomError(400, 'Invalid status');
+  if (!isStatus.includes(status)) throw new CustomError(400, 'Invalid status');
   const page = await Page.findByIdAndUpdate(req.params.id,
-    { status }, { new: true  });
+    { status }, { new: true });
   if (!page) throw new CustomError(404, 'page not found');
   res.status(200).json({ msg: "Page status changed" });
 }
@@ -148,9 +148,9 @@ export const changeStatus = async (req, res) => {
 export const delPage = async (req, res) => {
   try {
     const page = await Page.findById(req.params.id);
-    if(!page)throw new CustomError(404,'Page not found');
+    if (!page) throw new CustomError(404, 'Page not found');
     const imageIds = page.images?.map(image => image.imageId);
-     await Page.findByIdAndDelete(req.params.id);
+    await Page.findByIdAndDelete(req.params.id);
     if (page.images?.length > 0) {
       await Promise.allSettled(
         imageIds.map(imageId => cloudinary.v2.uploader.destroy(imageId))
@@ -311,6 +311,8 @@ export const capturePayment = async (req, res) => {
     // 8. Extract payment breakdown
     const breakdown = capture.seller_receivable_breakdown;
 
+
+
     const paymentData = {
       orderId: data.id,
       captureId: capture.id,
@@ -334,14 +336,14 @@ export const capturePayment = async (req, res) => {
       payerEmail: data.payer?.email_address,
 
       payerName: data.payer?.name
-        ? `${data.payer.name.given_name || ""} ${
-            data.payer.name.surname || ""
+        ? `${data.payer.name.given_name || ""} ${data.payer.name.surname || ""
           }`.trim()
         : undefined,
 
       sellerProtection: capture.seller_protection?.status,
 
       captureDate: new Date(capture.create_time),
+
     };
 
     // 9. Save payment and activate page
@@ -357,15 +359,15 @@ export const capturePayment = async (req, res) => {
       {
         $set: {
           status: "active",
+          lastPayment :  new Date(capture.create_time).getTime(),
         },
-
         $push: {
           paymentData,
         },
       },
       {
         new: true,
-       
+
       }
     );
 

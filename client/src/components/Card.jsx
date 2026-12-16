@@ -14,9 +14,9 @@ import Wrapper from "../css-pocket/card";
 
 // const DAY = 24 * 60 * 60 * 1000;
 const DAY = 1;
-const SUBSCRIPTION_DAYS = 43200000; 
+const SUBSCRIPTION_DAYS = 20000; 
 // const GRACE_DAYS = 4;
-const GRACE_DAYS = 0;
+const GRACE_DAYS = 10000;
 
 
 /* ---------- Subscription helpers done---------- */
