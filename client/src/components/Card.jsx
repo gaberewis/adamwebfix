@@ -12,12 +12,9 @@ import Wrapper from "../css-pocket/card";
 
 /* ---------- Subscription configuration ---------- */
 
-// const DAY = 24 * 60 * 60 * 1000;
-const DAY = 1;
+const DAY = 24 * 60 * 60 * 1000;
 const SUBSCRIPTION_DAYS = 20000; 
-// const GRACE_DAYS = 4;
-const GRACE_DAYS = 10000;
-
+const GRACE_DAYS = 4;
 
 /* ---------- Subscription helpers done---------- */
 
@@ -122,7 +119,6 @@ const Card = ({
             <button
               type="button"
               className="text-btn underline"
-              disabled={busyId === page._id}
               onClick={() => changeStatus(page._id, "active")}
             >
               Activate page
@@ -241,7 +237,7 @@ const Card = ({
                   {isExpired && (
                     <Link
                       to={`/dashboard/checkout/${id}`}
-                      className="text-btn underline danger"
+                      className="text-btn underline green"
                     >
                       Renew subscription
                     </Link>
@@ -312,7 +308,6 @@ const Card = ({
                       <button
                         type="button"
                         className="text-btn"
-                        disabled={isBusy}
                         onClick={() =>
                           changeStatus(id, "deactivated")
                         }

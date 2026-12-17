@@ -52,15 +52,12 @@ export const login = async (req, res) => {
   res.status(200).json({ msg: 'User logged in successfully' });
 };
 
-
-
-
 export const getUser = async (req, res) => {
   const user = req.user;
 
   if (!user) throw new CustomError(401, 'Invalid credentials');
 
-  const expiredPage = Date.now() - 30000;
+  const expiredPage = Date.now() - 2937600000;
 
   await Page.updateMany(
     {
