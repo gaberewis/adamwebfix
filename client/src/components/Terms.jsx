@@ -190,7 +190,7 @@ We may provide notices to you through email, the Service, or by posting notices 
 
 </div>
 
-                <span onClick={() => setTerms(false)}><IoIosCloseCircleOutline size={25}
+                <span onClick={() => setTerms(false)}><IoIosCloseCircleOutline size={30}
                     color='#FF0000' /></span>
             </div>}
         </> 

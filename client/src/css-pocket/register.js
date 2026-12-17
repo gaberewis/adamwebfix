@@ -75,6 +75,7 @@ const Stl = styled.main`
     border-radius: 50%;
     display: flex;
     line-height: 0;
+  
   }
 
 
