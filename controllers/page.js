@@ -8,47 +8,65 @@ import { CustomError } from "../middleware/errorHandler.js";
 export const createPage = async (req, res) => {
   const updateData = { ...req.body };
   let uploadedImages = [];
-  let results = [];
-  try {
 
+  try {
     const files = req.files || [];
 
-    if (files && files.length > 0) {
-      results = await Promise.allSettled(
-        files.map((image) => {
-          return cloudinary.v2.uploader.upload(
-            formatImage(image)
-          )
-        }))
+    // Upload and optimize images
+    const results = await Promise.allSettled(
+      files.map((image) =>
+        cloudinary.v2.uploader.upload(formatImage(image), {
+          folder: "adamwebfix",
+          transformation: [
+            {
+              width: 2400,
+              height: 2400,
+              crop: "limit",
+              quality: "auto:good",
+            },
+          ],
+        })
+      )
+    );
+
+    uploadedImages = results
+      .filter((result) => result.status === "fulfilled")
+      .map((result) => result.value);
+
+    if (uploadedImages.length !== files.length) {
+      throw new Error("Some images failed to upload");
     }
 
-    uploadedImages = results.filter(result => result.status === "fulfilled")
-      .map(result => result.value);
-
-    if (uploadedImages.length !== files.length) throw new Error("Some images faild to upload");
-
-    updateData.images = uploadedImages.map((img) => ({
-      imageUrl: img.secure_url,
-      imageId: img.public_id,
+    updateData.images = uploadedImages.map((image) => ({
+      imageUrl: image.secure_url,
+      imageId: image.public_id,
     }));
 
     if (updateData.specification !== undefined) {
-      updateData.specification = JSON.parse(updateData.specification);
+      updateData.specification = JSON.parse(
+        updateData.specification
+      );
     }
 
     await Page.create(updateData);
 
-    res.status(201).json({ msg: "page created" });
+    return res.status(201).json({
+      msg: "Page created successfully",
+    });
 
   } catch (error) {
-    if (uploadedImages.length > 0) {
-      await Promise.allSettled(
-        uploadedImages.map(image => cloudinary.v2.uploader.destroy(image.public_id)));
-    };
+    // Delete successfully uploaded images if page creation fails
+    await Promise.allSettled(
+      uploadedImages.map((image) =>
+        cloudinary.v2.uploader.destroy(image.public_id)
+      )
+    );
 
-    console.log(error.message);
-    res.status(error.statusCode || 500)
-      .json({ msg: "Failed to create page", error: error.message, });
+    console.error("Create page error:", error);
+
+    return res.status(error.statusCode || 500).json({
+      msg: "Failed to create page",
+    });
   }
 };
 
@@ -56,40 +74,58 @@ export const createPage = async (req, res) => {
 export const editPage = async (req, res) => {
   let uploadedImages = [];
   let updateSucceeded = false;
+
   try {
     const { id } = req.params;
-
-    let updateData = { ...req.body };
-
-    if (updateData.specification !== undefined) {
-      updateData.specification = JSON.parse(updateData.specification);
-    }
-
+    const updateData = { ...req.body };
     const files = req.files || [];
 
+    if (updateData.specification !== undefined) {
+      updateData.specification = JSON.parse(
+        updateData.specification
+      );
+    }
+
+    // Upload and optimize new images
     if (files.length > 0) {
       const results = await Promise.allSettled(
         files.map((image) =>
-          cloudinary.v2.uploader.upload(formatImage(image))
+          cloudinary.v2.uploader.upload(formatImage(image), {
+            folder: "adamwebfix",
+            transformation: [
+              {
+                width: 2400,
+                height: 2400,
+                crop: "limit",
+                quality: "auto:good",
+              },
+            ],
+          })
         )
       );
 
-      uploadedImages = results.filter(result => result.status === "fulfilled")
-        .map(result => result.value);
+      uploadedImages = results
+        .filter((result) => result.status === "fulfilled")
+        .map((result) => result.value);
 
-      if (uploadedImages.length !== files.length)
-        throw new Error("Some images faild to upload");
+      if (uploadedImages.length !== files.length) {
+        throw new Error("Some images failed to upload");
+      }
 
-      updateData.images = uploadedImages.map((img) => ({
-        imageUrl: img.secure_url,
-        imageId: img.public_id,
+      updateData.images = uploadedImages.map((image) => ({
+        imageUrl: image.secure_url,
+        imageId: image.public_id,
       }));
     }
 
+    // Update page
     const page = await Page.findByIdAndUpdate(
       id,
       updateData,
-      { new: false, runValidators: true }
+      {
+        new: false,
+        runValidators: true,
+      }
     );
 
     if (!page) {
@@ -98,6 +134,7 @@ export const editPage = async (req, res) => {
 
     updateSucceeded = true;
 
+    // Delete old images after successful update
     if (files.length > 0 && page.images?.length > 0) {
       await Promise.allSettled(
         page.images.map((image) =>
@@ -106,23 +143,29 @@ export const editPage = async (req, res) => {
       );
     }
 
-    res.status(200).json({ msg: "Page updated" });
+    return res.status(200).json({
+      msg: "Page updated successfully",
+    });
 
   } catch (error) {
 
+    // Roll back newly uploaded images if update fails
     if (!updateSucceeded && uploadedImages.length > 0) {
-      await Promise.allSettled(uploadedImages.map(image =>
-        cloudinary.v2.uploader.destroy(image.public_id)
-      ))
+      await Promise.allSettled(
+        uploadedImages.map((image) =>
+          cloudinary.v2.uploader.destroy(image.public_id)
+        )
+      );
     }
 
-    console.log(error.message);
-    res.status(error.statusCode || 500).json({
+    console.error("Edit page error:", error);
+
+    return res.status(error.statusCode || 500).json({
       msg: "Failed to update page",
-      error: error.message,
     });
   }
 };
+
 
 
 
