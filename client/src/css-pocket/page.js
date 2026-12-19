@@ -81,9 +81,10 @@ font-size : 1.1rem;
     color: var(--pure-green);
   }
 
-  .price span:first-child {
+  .price .dicount {
     color: var(--red-mid);
     font-size: 1.2rem;
+    color : var(--red-mid);
   }
       }
   // end of head
@@ -155,9 +156,7 @@ flex-direction : column;
   max-width : 120px;
 }
 
-    .price span:nth-child(1) {
-    color : var(--red-mid);
-    } 
+   
 
   img {
   width: 80px;

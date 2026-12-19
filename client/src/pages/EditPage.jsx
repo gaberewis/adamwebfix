@@ -100,8 +100,8 @@ const EditPage = () => {
                 <fieldset className="section">
                     <legend>Pricing</legend>
                     <div className="grid ">
-                        <FormRow type="number" name="price" labelText="Price" maxLength={20} defaultValue={price} />
-                        <FormRow type="number" name="discount" labelText="Price before discount (optional)" maxLength={20} defaultValue={discount} />
+                        <FormRow type="number" name="price" labelText="Price" step="0.01" min="0" inputMode="decimal" defaultValue={price} />
+                        <FormRow type="number" name="discount" labelText="Price before discount (optional)" step="0.01" min="0" inputMode="decimal" defaultValue={discount} />
                         <FormRowSelect name="currency" labelText="Currency" list={currencies} defaultValue={currency} />
                     </div>
                 </fieldset>
@@ -109,8 +109,8 @@ const EditPage = () => {
                 <fieldset className="section">
                     <legend>Contact &amp; orders</legend>
                     <div className="grid">
-                        <FormRow type="text" name="phone" labelText="Phone number" defaultValue={phone} />
-                        <FormRow type="text" name="whatsapp" labelText="WhatsApp number" defaultValue={whatsapp} />
+                        <FormRow type="tel" name="phone" labelText="Phone number"  autoComplete="tel"  defaultValue={phone} />
+                        <FormRow type="tel" name="whatsapp" labelText="WhatsApp number" autoComplete="tel" defaultValue={whatsapp} />
                         <FormRow type="email" name="email" labelText="Email" defaultValue={email} />
                         <FormRowSelect name="order" list={ORDER_CONTACT} labelText="Receive orders by" defaultValue={order} />
                     </div>

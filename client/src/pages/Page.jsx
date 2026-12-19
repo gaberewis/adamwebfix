@@ -31,18 +31,24 @@ const Page = () => {
         setShowReport(false);
     }, [_id]);
 
-    if (page.status !== "active" && !userid) {
+  if (
+  page.status === "blocked" ||
+  (["deactivated", "inactive"].includes(page.status) && !userid)
+) {
+  return (
+    <NotFound>
+      <div>
+        <img src={img} alt="not-found" />
+        <h3>Page not found</h3>
+        <p>We cannot find the page you are looking for</p>
+        <Link to="/" className="underline">
+          Home Page
+        </Link>
+      </div>
+    </NotFound>
+  );
+}
 
-        return (
-            <NotFound>
-                <div>
-                    <img src={img} alt='not-found' />
-                    <h3>Page not found</h3>
-                    <p>We can not find the page you are looking for</p>
-                    <Link to='/' className="underline" >Home Page</Link>
-                </div>
-            </NotFound>)
-    }
 
     return (
         <Stl>
@@ -70,7 +76,7 @@ const Page = () => {
                     }
 
                     <div className="name">{product}</div>
-                    <div className="price"><span><del>{discount} {currency}</del></span> <span>{price}{currency}</span></div>
+                    <div className="price"><span className="dicount"><del>{discount} {currency}</del></span> <span>{price}{currency}</span></div>
 
                 </div>
 

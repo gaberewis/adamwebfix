@@ -80,8 +80,8 @@ const CreatePage = () => {
                 <fieldset className="section">
                     <legend>Pricing</legend>
                     <div className="grid ">
-                        <FormRow type="number" name="price" labelText="Price" maxLength={20} required />
-                        <FormRow type="number" name="discount" labelText="Price before discount (optional)" maxLength={20} />
+                        <FormRow type="number" name="price" labelText="Price"  step="0.01" mon="0" inputMode="decimal" required />
+                        <FormRow type="number" name="discount" labelText="Price before discount (optional)"  step="0.01" mon="0" inputMode="decimal" />
                         <FormRowSelect name="currency" list={currencies} labelText="Currency" />
                     </div>
                 </fieldset>
@@ -89,8 +89,8 @@ const CreatePage = () => {
                 <fieldset className="section">
                     <legend>Contact &amp; orders</legend>
                     <div className="grid">
-                        <FormRow type="text" name="phone" labelText="Phone number" required />
-                        <FormRow type="text" name="whatsapp" labelText="WhatsApp number" required />
+                        <FormRow type="tel" name="phone" labelText="Phone number"  autoComplete="tel"  placeholder="+001 1234 5678" required />
+                        <FormRow type="tel" name="whatsapp" labelText="WhatsApp number" autoComplete="tel" placeholder="+001 1234 5678" required />
                         <FormRow type="email" name="email" labelText="Email" required />
                         <FormRowSelect name="order" list={ORDER_CONTACT} labelText="Receive orders by" />
                     </div>
