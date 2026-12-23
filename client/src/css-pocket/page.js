@@ -348,7 +348,7 @@ const Stl = styled.main`
     padding: 0.8rem var(--pad);
     background: var(--brand);
     color: #fff;
-    border-radius : var(--radius);
+   
   }
 
   .order-bar .price-old,
