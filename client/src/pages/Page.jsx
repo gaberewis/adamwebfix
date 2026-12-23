@@ -1,7 +1,14 @@
 import { useState } from "react";
 import { Form, Link, useLoaderData, useActionData } from "react-router-dom";
 import { MdEmail, MdLocationOn } from "react-icons/md";
-import { RiWhatsappFill, RiPhoneFill, RiFlagFill, RiShieldCheckFill } from "react-icons/ri";
+import {
+  RiWhatsappFill,
+  RiPhoneFill,
+  RiFlagFill,
+  RiShieldCheckFill,
+  RiShareLine,
+  RiCheckLine,
+} from "react-icons/ri";
 import { LuLayers, LuImageOff } from "react-icons/lu";
 import NotFound from "../css-pocket/errorpages";
 import Stl from "../css-pocket/page";
@@ -18,8 +25,11 @@ const MAX_SPECS = 10;
 // Keep only digits (WhatsApp links need digits only: 96550001234)
 const digitsOnly = (value = "") => String(value).replace(/\D/g, "");
 
-// Keep digits and a leading "+" (phone links)
+// Keep digits and "+" (phone links)
 const cleanPhone = (value = "") => String(value).replace(/[^\d+]/g, "");
+
+// First letter of the company name, used as a small logo (works for Arabic too)
+const getInitial = (name = "") => Array.from(name.trim())[0]?.toUpperCase() ?? "";
 
 // The three ways a visitor can order. "whatsapp" is the default.
 const ORDER_CHANNELS = {
@@ -56,6 +66,7 @@ const getSavingPercent = (price, oldPrice) => {
 
 /* ------------------------------------------------------------------
    Small components. Each one does a single job.
+   dir="auto" lets Arabic text align right and English text align left.
 ------------------------------------------------------------------- */
 
 const PageNotFound = () => (
@@ -71,6 +82,47 @@ const PageNotFound = () => (
   </NotFound>
 );
 
+// Opens the phone's share sheet. On desktop it copies the link instead.
+const ShareButton = ({ title }) => {
+  const [copied, setCopied] = useState(false);
+
+  const handleShare = async () => {
+    const url = window.location.href;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title, url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // The visitor closed the share sheet: nothing to do.
+    }
+  };
+
+  return (
+    <button type="button" className="share-btn" onClick={handleShare}>
+      {copied ? <RiCheckLine aria-hidden="true" /> : <RiShareLine aria-hidden="true" />}
+      <span aria-live="polite">{copied ? "Link copied" : "Share"}</span>
+    </button>
+  );
+};
+
+const BrandBar = ({ company, shareTitle }) => (
+  <header className="brand-bar">
+    <div className="brand-bar-inner">
+      <span className="monogram" aria-hidden="true">
+        {getInitial(company)}
+      </span>
+      <p className="brand" dir="auto">
+        {company}
+      </p>
+      <ShareButton title={shareTitle} />
+    </div>
+  </header>
+);
+
 // Main image + thumbnails (max 7). It owns its own "current" state,
 // and the parent gives it key={_id} so it resets when the product changes.
 const Gallery = ({ images, product }) => {
@@ -79,7 +131,7 @@ const Gallery = ({ images, product }) => {
   if (images.length === 0) {
     return (
       <div className="gallery">
-        <div className="stage" aria-label="No image available">
+        <div className="stage" role="img" aria-label="No image available">
           <LuImageOff />
         </div>
       </div>
@@ -90,6 +142,11 @@ const Gallery = ({ images, product }) => {
     <div className="gallery">
       <div className="stage">
         <img src={images[current].imageUrl} alt={`${product} - image ${current + 1}`} />
+        {images.length > 1 && (
+          <span className="counter">
+            {current + 1} / {images.length}
+          </span>
+        )}
       </div>
 
       {images.length > 1 && (
@@ -112,6 +169,8 @@ const Gallery = ({ images, product }) => {
   );
 };
 
+// Used twice: as a hang-tag in the summary, and in the order bar.
+// The CSS decides how it looks in each place.
 const Price = ({ price, oldPrice, currency }) => {
   const hasOldPrice = Number(oldPrice) > 0;
   const percent = getSavingPercent(price, oldPrice);
@@ -140,9 +199,8 @@ const Specifications = ({ items }) => {
       <dl>
         {items.map(({ spec, details }, index) => (
           <div className="spec-row" key={`${spec}-${index}`}>
-            <dt>{spec}</dt>
-            <span className="leader" aria-hidden="true" />
-            <dd>{details}</dd>
+            <dt dir="auto">{spec}</dt>
+            <dd dir="auto">{details}</dd>
           </div>
         ))}
       </dl>
@@ -151,8 +209,8 @@ const Specifications = ({ items }) => {
 };
 
 // Sticky bar at the bottom of the product: always one tap from ordering.
-const OrderBar = ({ page }) => {
-  const channel = ORDER_CHANNELS[page.order] ?? ORDER_CHANNELS.whatsapp;
+const OrderBar = ({ page, channelKey }) => {
+  const channel = ORDER_CHANNELS[channelKey];
   const { Icon } = channel;
 
   return (
@@ -171,7 +229,7 @@ const OrderBar = ({ page }) => {
 };
 
 // Other active pages from the same owner
-const MoreProducts = ({ pages, company }) => {
+const MoreProducts = ({ pages }) => {
   if (pages.length === 0) return null;
 
   return (
@@ -182,7 +240,9 @@ const MoreProducts = ({ pages, company }) => {
           <li className="more-card" key={item._id}>
             <Link to={`/instant-page/${item._id}`}>
               <img src={item.images[0].imageUrl} alt="" loading="lazy" />
-              <span className="more-name">{item.product}</span>
+              <span className="more-name" dir="auto">
+                {item.product}
+              </span>
               <span className="more-price">
                 {Number(item.discount) > 0 && <del>{item.discount}</del>}
                 {item.price}
@@ -240,25 +300,39 @@ const ReportBox = () => {
   );
 };
 
-// Publisher contact details. Rows without a value are skipped.
-const Contact = ({ phone, whatsapp, email, address, order }) => {
+// Publisher contact details. The channel already used by the order button is hidden here.
+const Contact = ({ phone, whatsapp, email, address, channelKey }) => {
   const rows = [
-    { Icon: RiPhoneFill, text: phone, href: `tel:${cleanPhone(phone)}`, show: order !== "phone" },
     {
+      key: "phone",
+      Icon: RiPhoneFill,
+      text: phone,
+      href: phone ? `tel:${cleanPhone(phone)}` : "",
+    },
+    {
+      key: "whatsapp",
       Icon: RiWhatsappFill,
       text: whatsapp,
-      href: `https://wa.me/${digitsOnly(whatsapp)}`,
+      href: whatsapp ? `https://wa.me/${digitsOnly(whatsapp)}` : "",
       opensNewTab: true,
-      show: order !== "whatsapp",
     },
-    { Icon: MdEmail, text: email, href: `mailto:${email}`, show: order !== "email" },
-    { Icon: MdLocationOn, text: address ? `Address: ${address}` : "" },
-  ].filter((row) => row.text && row.show !== false);
+    {
+      key: "email",
+      Icon: MdEmail,
+      text: email,
+      href: email ? `mailto:${email}` : "",
+    },
+    {
+      key: "address",
+      Icon: MdLocationOn,
+      text: address ? `Address: ${address}` : "",
+    },
+  ].filter((row) => row.text);
 
   return (
     <ul className="contact-list">
-      {rows.map(({ Icon, text, href, opensNewTab }) => (
-        <li key={text}>
+      {rows.map(({ key, Icon, text, href, opensNewTab }) => (
+        <li key={key}>
           <Icon aria-hidden="true" />
           {href ? (
             <a
@@ -271,14 +345,13 @@ const Contact = ({ phone, whatsapp, email, address, order }) => {
               {text}
             </a>
           ) : (
-            <span>{text}</span>
+            <span dir="auto">{text}</span>
           )}
         </li>
       ))}
     </ul>
   );
 };
-
 /* ------------------------------------------------------------------
    The page
 ------------------------------------------------------------------- */
@@ -298,45 +371,58 @@ const Page = () => {
     (item) => item._id !== page._id && item.status === "active" && item.images?.[0]?.imageUrl
   );
 
+  // Unknown or missing "order" value falls back to WhatsApp
+  const channelKey = ORDER_CHANNELS[page.order] ? page.order : "whatsapp";
+
   return (
     <Stl>
-      <header className="brand-bar">
-        <h1 className="brand">{page.company}</h1>
-      </header>
+      <BrandBar company={page.company} shareTitle={`${page.product} - ${page.company}`} />
 
       <article className="product">
         <Gallery key={page._id} images={images} product={page.product} />
 
         <div className="summary">
-          <h2 className="name">{page.product}</h2>
+          <h1 className="name" dir="auto">
+            {page.product}
+          </h1>
           <Price price={page.price} oldPrice={page.discount} currency={page.currency} />
-          <p className="description">{page.description}</p>
+
+          {page.description && (
+            <section className="details">
+              <h2>Product details</h2>
+              <p className="description" dir="auto">
+                {page.description}
+              </p>
+            </section>
+          )}
         </div>
 
         <Specifications items={specs} />
-        <OrderBar page={page} />
+        <OrderBar page={page} channelKey={channelKey} />
       </article>
 
-      <MoreProducts pages={morePages} company={page.company} />
+      <MoreProducts pages={morePages} />
 
       <footer className="contact">
         <div className="contact-inner">
+          <h2 dir="auto">Contact {page.company}</h2>
           <Contact
             phone={page.phone}
             whatsapp={page.whatsapp}
             email={page.email}
             address={page.address}
+            channelKey={channelKey}
           />
           <ReportBox key={page._id} />
         </div>
       </footer>
 
       <Link to="/" className="powered">
-        <strong>
-          <LuLayers aria-hidden="true" />
-          Created with AdamWebFix
-        </strong>
-        <span>Make your own product page</span>
+        <LuLayers aria-hidden="true" />
+        <span>
+          <strong>Created with AdamWebFix</strong>
+          <span>Make your own product page</span>
+        </span>
       </Link>
     </Stl>
   );
