@@ -41,14 +41,6 @@ export const editUser = async ({ request, params }) => {
 
   try {
     const formData = await request.formData();
-
-    const files = formData.getAll('images').filter(file => file.size > 0);
-
-    const maxSize = 1024 * 1024
-    const overSizeFile = files.find(file => file.size > maxSize);
-    if (overSizeFile) return { errMsg: 'Each image must be less than 1 MB.' }
-    if (files.length > 7) return { errMsg: 'You can upload a maximum of 7 images.' }
-
     const data = Object.fromEntries(formData);
     await axios.patch(`/api/user/edit-user/${params.id}`, data);
     return redirect('/login');
@@ -89,12 +81,9 @@ export const resetPassword = async ({ request }) => {
 
 export const createPage = async ({ request }) => {
 
-
-
   try {
 
     const formData = await request.formData();
-
     const files = formData.getAll('images').filter(file => file.size > 0);
     const maxSize = 1024 * 1024;
     const overSizeFile = files.find(file => file.size > maxSize);

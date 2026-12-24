@@ -76,24 +76,41 @@ export const getUser = async (req, res) => {
   res.status(200).json({ user, pages });
 };
 
-
 export const editUser = async (req, res) => {
   const { name, email, password } = req.body;
-  const updatedData = {name, email}
   const id = req.params.id;
-  if (password) { delete newUser.password; } else {
-    updatedData.password = await hashPassword(newUser.password);
-  }
-  const updateUser = await User.findByIdAndUpdate(id, updatedData, 
-    { new: true, runValidators : true }).select('-password');
-  if(!updateUser) throw new CustomError(404, 'User not found');
-  res.status(200).json({
-    msg: "user updated",
-    user: updateUser
+
+  // Check whether another user already uses this email
+  const existingUser = await User.findOne({
+    email,
+    _id: { $ne: id }
   });
 
-}
+  if (existingUser) {
+    throw new CustomError(409, "Email already registered");
+  }
 
+  const updatedData = { name, email };
+
+  if (password) {
+    updatedData.password = await hashPassword(password);
+  }
+
+  const updateUser = await User.findByIdAndUpdate(
+    id,
+    updatedData,
+    { new: true, runValidators: true }
+  ).select('-password');
+
+  if (!updateUser) {
+    throw new CustomError(404, 'User not found');
+  }
+
+  res.status(200).json({
+    msg: "User updated",
+    user: updateUser
+  });
+};
 
 export const forgetPassword = async (req, res) => {
   const { email } = req.body;
