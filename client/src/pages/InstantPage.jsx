@@ -5,6 +5,7 @@ import styled from "styled-components";
 import { FormRow, SubmitButton, Navbar } from "../components";
 import Wrapper from "../css-pocket/homes";
 
+
 const FEATURE_GROUPS = [
   {
     title: "Perfect for social media sellers",
@@ -33,7 +34,7 @@ const InstantPage = () => {
 
   return (
     <>
-         <ComingSoon role="status">
+      <ComingSoon role="status">
         <h4>🚀 Instant Page is coming soon</h4>
       </ComingSoon>
       <Navbar userId={user?.userId} isHome={true} />
@@ -76,8 +77,14 @@ const InstantPage = () => {
           </p>
           <p>No long-term commitment. Cancel anytime.</p>
           <Link to="/register" className="btn large-btn">
-            Start now
+            Create Your Page
           </Link>
+
+          <p>
+            <Link to="https://www.adamwebfix.com/instant-page/6b262949d4c98f9decf033a3" className="sample-link">
+              View Sample Page
+            </Link>
+          </p>
         </section>
 
         <hr />

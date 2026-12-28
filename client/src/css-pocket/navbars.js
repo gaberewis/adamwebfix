@@ -17,7 +17,7 @@ const Stl = styled.main`
 
   img {
     display: block;
-    max-width: 35px;
+    max-width: 50px;
     height: auto;
   }
 
@@ -34,8 +34,9 @@ const Stl = styled.main`
 
     &:first-child {
       display: flex;
-      align-items: center;
-      gap: 0.4rem;
+      align-items: flex-end;
+      gap: 0.2rem;
+      font-weight : 600;
     }
   }
 
@@ -49,6 +50,7 @@ const Stl = styled.main`
   .user-list {
     position: relative;
     cursor: pointer;
+    font-weight : 600;
 
     > div:first-child {
       display: flex;

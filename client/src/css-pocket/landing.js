@@ -42,7 +42,7 @@ const Wrapper = styled.section`
     min-height: 2.25rem;
     padding: 0rem .6rem;
     border: 1px solid transparent;
-    border-radius: 999px;
+    border-radius: var(--border-radius);
     font: inherit;
     font-size: clamp(0.875rem, .9vw, .92rem);
     font-weight: 600;
@@ -58,7 +58,9 @@ const Wrapper = styled.section`
       font-size: 1.1em;
     }
     &:hover {
-      background: var(--grey-300, #777);
+      background: var(--white);
+      border : 1px solid var(--grey-900);
+      color : var(--logo)
     }
     &:active {
       transform: translateY(1px);
@@ -69,15 +71,7 @@ const Wrapper = styled.section`
     }
   }
 
-  .create-btn{
-  background-color: var(--grey-800);
-  border readius : 5px;
-  color: var(--grey-50);
-  &:hover {
-  opacity : 1;
-  background-color: var(--grey-400);
-    }
-  }
+
 
   /* ---------- error alert ---------- */
   .alert {

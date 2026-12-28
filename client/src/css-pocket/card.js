@@ -89,9 +89,9 @@ const Wrapper = styled.div`
     max-width: 600px;
     padding: 2rem;
     background: #fff;
-    border-radius: 10px;
+    border-radius: var(--border-radius);
     box-shadow: var(--shadow-1);
-    color: var(--grey-600);
+    color: var(--grey-700, #333);
     font-weight: 600;
     transition: opacity 0.2s ease, box-shadow 0.2s ease;
 

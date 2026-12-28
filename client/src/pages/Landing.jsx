@@ -55,10 +55,10 @@ const Landing = () => {
   /* ---------- Delete page ---------- */
 
   const deletePage = (id) =>
-      runForPage(id, async () =>
-        axios.delete(`/api/page/${id}`)
-      );
-  
+    runForPage(id, async () =>
+      axios.delete(`/api/page/${id}`)
+    );
+
   /* ---------- Change page status ---------- */
 
   const changeStatus =
@@ -93,9 +93,13 @@ const Landing = () => {
           )}
         </div>
         {pages?.length > 0 && (
-          <Link to="/dashboard/create-page" className="pill-btn create-btn">
-            Create new page
-          </Link>
+          
+            <Link to="/dashboard/create-page" className="btn pill-btn  ">
+              Create new page
+            </Link>
+
+    
+
         )}
 
       </header>

@@ -64,19 +64,19 @@ const Navbar = ({
             <div className="user-list">
 
               <div onClick={toggleList}>
-                <span>{user?.userName}</span>
-                <RiAccountPinCircleFill size={25} />
+                <span>Hi {user?.userName}</span>
+                <RiAccountPinCircleFill size={25}  color="#2563EB" />
               </div>
 
               <div className={`hidden ${showItem ? "show-list" : ""}`}>
                 <Link to={`/dashboard/edit-user/${user?.userId}`}>
                   <span>
-                    Account <RiUserSettingsFill />
+                    Account <RiUserSettingsFill color="#2563EB" />
                   </span>
                 </Link>
 
                 <span className="logout" onClick={logout}>
-                  Logout <RiLogoutCircleRLine />
+                  Logout <RiLogoutCircleRLine  color="#2563EB"/>
                 </span>
               </div>
 

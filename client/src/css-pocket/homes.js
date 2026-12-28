@@ -136,6 +136,27 @@ const Wrapper = styled.main`
     outline: 2px solid var(--primary-500, #2563eb);
     outline-offset: 2px;
   }
+
+  .sample-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: -30px;
+  color: var(--logo);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.sample-link:hover {
+  color: #1D4ED8;
+  text-decoration: underline;
+}
+
+.large-btn {
+margin-bottom: 1rem;
+};
 `;
 
 export default Wrapper;

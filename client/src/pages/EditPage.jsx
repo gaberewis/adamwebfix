@@ -57,7 +57,7 @@ const EditPage = () => {
     return (
         <Stl>
             <Link to="/dashboard" className="back-link">
-                <RiDashboardFill /> Back to dashboard
+                <RiDashboardFill  color='#2563EB' /> Back to dashboard
             </Link>
 
             <header className="page-head">

@@ -36,7 +36,7 @@ html {
   /* rest of the colors */
   --black: #222;
   --white: #fff;
-  --logo: #6397c6;
+  --logo: #2563EB;
   --light-paypal: #009cde;
   --red-mid: #FF0000;
   --red:#E0115F;
@@ -47,7 +47,8 @@ html {
   
   /* rest of the vars */
 
-  --border-radius: 1rem;
+  --border-radius: 1.2rem;
+  --border-radius-large: 2rem;
   --letter-spacing: 1px;
   --transition: 0.3s ease-in-out all;
   --max-width: 1120px;
@@ -172,7 +173,7 @@ ul {
   color: var(--white);
   background: var(--logo);
   border: transparent;
-  border-radius: 20px;
+  border-radius: var(--border-radius);
   letter-spacing: var(--letter-spacing);
   padding: .6rem 0.75rem;
   box-shadow: var(--shadow-1);
@@ -186,7 +187,9 @@ ul {
 }
 
 .btn:hover {
-opacity: .7;
+background-color: var(--white);
+border: 1px solid var(--grey-900);
+color: var(--logo, #333);
 }
 
 .btn-hipster {
@@ -195,7 +198,9 @@ opacity: .7;
 }
 
 .btn-hipster:hover {
-opacity: .7;
+background-color: var(--white);
+border: 1px solid var(--grey-900);
+
 }
 
 .btn-block {
@@ -220,7 +225,7 @@ button:disabled {
   margin: 2rem auto;
   font-size: 1.2rem;
   padding: .6rem 1.5rem;
-  border-radius: 3rem;
+  border-radius: var(--border-radius-large);
   text-align: center;
   display: block;
 }
