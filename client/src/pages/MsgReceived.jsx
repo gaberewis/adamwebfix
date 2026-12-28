@@ -1,15 +1,19 @@
 import { FcApprove } from "react-icons/fc";
 import styled from "styled-components";
+import { Navbar } from '../components';
 
 const MsgReceived = () => {
   return (
-    <Stl>
-      <div className="content" role="status">
-        <FcApprove className="icon" aria-hidden="true" />
-        <h2>Your request has been received successfully</h2>
-        <p>We will reply to you as soon as possible.</p>
-      </div>
-    </Stl>
+    <>
+      <Navbar />
+      <Stl>
+        <div className="content" role="status">
+          <FcApprove className="icon" aria-hidden="true" />
+          <h2>Your request has been received successfully</h2>
+          <p>We will reply to you as soon as possible.</p>
+        </div>
+      </Stl>
+    </>
   );
 };
 

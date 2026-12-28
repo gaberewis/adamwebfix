@@ -2,23 +2,38 @@
 import styled from "styled-components";
 
 const Stl = styled.main`
-  .main {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 2rem;
-    gap: 1rem;
-  }
+.main {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  min-height: 4rem;
+
+}
+
+.main.dashboard {
+  background: #fff;
+  box-shadow: var(--shadow-1);
+  padding: 1.7rem 1.4rem;
+}
 
   .dashboard {
     background: #fff;
     box-shadow: var(--shadow-1);
   }
 
+  /* Logo and brand name */
+  .main > div:first-child > a {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
   img {
     display: block;
-    max-width: 50px;
+    width: 35px;
     height: auto;
+    margin-top : -18px;
   }
 
   a {
@@ -31,15 +46,9 @@ const Stl = styled.main`
     &:hover {
       color: var(--primary-500);
     }
-
-    &:first-child {
-      display: flex;
-      align-items: flex-end;
-      gap: 0.2rem;
-      font-weight : 600;
-    }
   }
 
+  /* Contact links */
   .contact {
     display: flex;
     align-items: center;
@@ -50,13 +59,11 @@ const Stl = styled.main`
   .user-list {
     position: relative;
     cursor: pointer;
-    font-weight : 600;
 
     > div:first-child {
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 0.3rem;
+      gap: 0.4rem;
     }
   }
 
@@ -79,7 +86,6 @@ const Stl = styled.main`
     background: #fff;
     box-shadow: var(--shadow-1);
     border-radius: 9px;
-    list-style: none;
 
     opacity: 0;
     visibility: hidden;
