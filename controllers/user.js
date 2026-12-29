@@ -90,7 +90,13 @@ export const editUser = async (req, res) => {
     throw new CustomError(409, "Email already registered");
   }
 
-  const updatedData = { name, email };
+  // const updatedData = { name, email };
+
+const updatedData  = Object.fromEntries(
+  Object.entries({name, email}).filter(
+    ([Key, value]) => value !== "" && value !== null
+  )
+)
 
   if (password) {
     updatedData.password = await hashPassword(password);

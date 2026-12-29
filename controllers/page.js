@@ -77,7 +77,12 @@ export const editPage = async (req, res) => {
 
   try {
     const { id } = req.params;
-    const updateData = { ...req.body };
+
+const updateData = Object.fromEntries(
+  Object.entries(req.body).filter(
+    ([key, value]) => value !== "" && value != null
+  )
+);
     const files = req.files || [];
 
     if (updateData.specification !== undefined) {
@@ -402,7 +407,7 @@ export const capturePayment = async (req, res) => {
       {
         $set: {
           status: "active",
-          lastPayment :  new Date(capture.create_time).getTime(),
+          lastPayment: new Date(capture.create_time).getTime(),
         },
         $push: {
           paymentData,

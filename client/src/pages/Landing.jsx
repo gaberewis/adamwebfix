@@ -33,18 +33,14 @@ const Landing = () => {
 
   /* ---------- Run page action ---------- */
 
-  const runForPage =
-    async (id, request) => {
+  const runForPage = async (id, request) => {
       // Prevent duplicate requests for the same or another page.
       if (busyId !== null) return;
-
       setBusyId(id);
       setError("");
-
       try {
         await request();
-
-        revalidate();
+        await revalidate();
       } catch (err) {
         setError(getErrorMsg(err));
       } finally {
@@ -93,12 +89,12 @@ const Landing = () => {
           )}
         </div>
         {pages?.length > 0 && (
-          
-            <Link to="/dashboard/create-page" className="btn pill-btn  ">
-              Create new page
-            </Link>
 
-    
+          <Link to="/dashboard/create-page" className="btn pill-btn  ">
+            Create new page
+          </Link>
+
+
 
         )}
 
