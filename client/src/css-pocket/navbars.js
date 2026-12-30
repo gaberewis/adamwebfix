@@ -6,15 +6,17 @@ const Stl = styled.main`
   display: flex;
   justify-content: space-between;
   align-items: center;
+  padding : 2rem;
   gap: 1rem;
   min-height: 4rem;
+  margin-bottom : 3rem;
 
 }
 
 .main.dashboard {
   background: #fff;
   box-shadow: var(--shadow-1);
-  padding: 1.7rem 1.4rem;
+  padding: 2.5rem 1rem 1.6rem;
 }
 
   .dashboard {

@@ -2,14 +2,14 @@ import styled from "styled-components";
 
 const Stl = styled.main`
   min-height: 100vh;
-  background: #f4f7fb;
-  
+  max-width : 95vw;
+  margin : 0 auto;
 
  
 .main {
     display: flex;
     flex-direction: column;
-margin-top : 4rem;
+    margin-top : 4rem;
     align-items: center;     /* horizontal */
     min-height: 100vh;
     padding: 2rem;
@@ -19,7 +19,6 @@ margin-top : 4rem;
     max-width: 500px;
     background: #fff;
     padding: 2.5rem;
- 
     box-shadow: 0 12px 35px rgba(0, 0, 0, 0.08);
   }
 

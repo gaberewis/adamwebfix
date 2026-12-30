@@ -1,8 +1,9 @@
 
-import { useLoaderData, useNavigate,   useRevalidator } from "react-router-dom";
+import { useLoaderData, useNavigate,useRevalidator, Link } from "react-router-dom";
 import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
 import axios from "axios";
 import Stl from '../css-pocket/checkouts';
+import { RiDashboardFill } from 'react-icons/ri';
 
 
 
@@ -32,9 +33,40 @@ console.log(page._id);
     }
   };
 
+  
+
+  const expiryDate =
+  new Date(page.lastPayment).getTime() +
+  1000 * 60 * 60 * 24 * 30;
+
+if (expiryDate > Date.now()) {
+  return (
+  
+      <h5 style={{
+      maxWidth : "600px",
+      padding : "3rem", 
+      textAlign : "center",
+      lineHeight : 2,
+    }} >Your page still has a valid subscription.
+      
+        Your subscription will end on{" "}
+        {new Date(expiryDate).toLocaleDateString(undefined, {
+          year : "numeric",
+          month : "short",
+          day : "numeric"
+        })}
+    </h5>
+  
+  );
+}
+
+
   return (
     
     <Stl>
+      <Link to="/dashboard" className="back-link">
+                       <RiDashboardFill color='#2563EB'/> Back to dashboard
+                   </Link>
     <div className="main">
       <div className='card'>
         <div className="title">Subscription Checkout</div>
@@ -77,7 +109,6 @@ console.log(page._id);
 };
 
 export default Checkout;
-
 
 
 

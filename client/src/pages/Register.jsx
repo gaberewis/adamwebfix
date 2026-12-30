@@ -12,9 +12,11 @@ const Register = () => {
     const [terms, setTerms] = useState(false);
     return (
         <Stl>
-          <Navbar />
+            <div  style={{ marginBottom: "6rem" }}  > <Navbar/></div>
+         
             <div className="form-container">
                 <Form method="post" className="form">
+                    <h4 className="form-title">Register</h4>
                     <FormRow type='text' name='name' required />
                     <FormRow type='email' name='email' required />
                     <FormRow type='password' name='password' required />

@@ -70,7 +70,7 @@ const Navbar = ({
 
               <div className={`hidden ${showItem ? "show-list" : ""}`}>
                 <Link to={`/dashboard/edit-user/${user?.userId}`}>
-                  <span>
+                  <span onClick={()=> setShowItem(pre => !pre)}> 
                     Account <RiUserSettingsFill color="#2563EB" />
                   </span>
                 </Link>

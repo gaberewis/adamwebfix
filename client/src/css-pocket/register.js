@@ -2,6 +2,10 @@ import styled from "styled-components";
 
 const Stl = styled.main`
 
+max-width :95vw;
+margin : 0 auto;
+padding-top : 2rem;
+
 
 .check-t {
   display: flex;
@@ -53,6 +57,7 @@ const Stl = styled.main`
     box-shadow: 0 0 0 3px rgba(0, 156, 222, 0.3);
   }
 }
+
 
 
 .terms {
