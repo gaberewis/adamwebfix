@@ -99,11 +99,16 @@ const Card = ({
 
   /* ---------- Delete confirmation ---------- */
 
+  // const confirmDelete = (id) => {
+  //   if (window.confirm("Delete this page? This can't be undone.")) {
+  //     deletePage(id);
+  //   }
+  // };
+
   const confirmDelete = (id) => {
-    if (window.confirm("Delete this page? This can't be undone.")) {
-      deletePage(id);
-    }
-  };
+  const ok = window.confirm("Delete this page? This can't be undone.");
+  if (ok) deletePage(id);
+};
 
   /* ---------- Render page status ---------- */
 

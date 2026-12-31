@@ -21,7 +21,7 @@ const actionData = useActionData();
                    </Link>
                    </Stl>
          <Form className="form" method="post" >
-            <p className="title-underline">Edite</p>
+            <p className="form-title">Edite</p>
             <FormRow type="text" name="name" defaultValue={user.userName} />
              <FormRow type="email" name="email" defaultValue={user.userEmail} />
               <FormRow type="password"  name="password"  />
@@ -44,7 +44,8 @@ const Stl =   styled.section `
     font-size: 0.95rem;
     text-decoration: none;
     color: inherit;
-    opacity: 0.75;
+    margin-bottom : 6rem;
+    opacity: 0.85;
     transition: opacity 0.15s;
   }
   .back-link:hover,

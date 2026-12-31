@@ -30,7 +30,7 @@ const FEATURE_GROUPS = [
 const PRICE = "$2.99";
 
 const InstantPage = () => {
-  const { user } = useLoaderData();
+  const { user } = useLoaderData() || null;
 
   return (
     <>
@@ -76,9 +76,14 @@ const InstantPage = () => {
             <strong>{PRICE}</strong> / month
           </p>
           <p>No long-term commitment. Cancel anytime.</p>
-          <Link to="/register" className="btn large-btn">
+          {user ?
+           <Link to="/dashboard" className="btn large-btn">
             Create Your Page
-          </Link>
+          </Link> 
+           :<Link to="/register" className="btn large-btn">
+            Create Your Page
+          </Link>}
+          
 
           <p>
             <Link to="https://www.adamwebfix.com/instant-page/6b262949d4c98f9decf033a3" className="sample-link">

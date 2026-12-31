@@ -28,7 +28,7 @@ const Stl = styled.main`
   .main > div:first-child > a {
     display: flex;
     align-items: center;
-    gap: 0.3rem;
+    gap: 0.1rem;
   }
 
   img {
